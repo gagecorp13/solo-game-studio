@@ -1504,6 +1504,48 @@
     </div>
   </div>
 
+  <!-- In-Browser Folder Picker Modal (z-index above install-modal) -->
+  <div id="folder-picker-modal" class="modal-backdrop hidden" style="z-index: 80;" role="dialog" aria-modal="true" aria-labelledby="fp-title">
+    <div class="modal-card" style="width: min(760px, 95vw);">
+      <div class="between" style="padding: 13px 16px; border-bottom: 2px solid var(--ink); background: var(--warning-bg);">
+        <div>
+          <h2 id="fp-title" class="title-md">&#x1F4C1; Choose Folder</h2>
+          <div class="small">Navigate into a folder and click <strong>Select This Folder</strong>.</div>
+        </div>
+        <button id="btn-fp-close" type="button" class="btn-sm">Close</button>
+      </div>
+
+      <div class="stack" style="padding: 14px 16px; overflow-y: auto; max-height: 66vh;">
+        <!-- Shortcuts & Drives -->
+        <div id="fp-shortcuts" class="row"></div>
+
+        <!-- Current Path + Up + New Folder -->
+        <div class="subcard between" style="padding: 9px 11px;">
+          <code id="fp-current-path" class="small" style="font-weight: 700; word-break: break-all; flex: 1;"></code>
+          <div class="row">
+            <button id="btn-fp-up" type="button" class="btn-sm">&#x2B06; Up</button>
+            <button id="btn-fp-mkdir-toggle" type="button" class="btn-sm">+ New Folder</button>
+          </div>
+        </div>
+
+        <form id="form-fp-mkdir" class="row hidden">
+          <input id="fp-mkdir-name" type="text" required placeholder="New folder name..." style="flex: 1; min-width: 160px;" />
+          <button type="submit" class="btn-success btn-sm">Create</button>
+          <button id="btn-fp-mkdir-cancel" type="button" class="btn-sm">Cancel</button>
+        </form>
+
+        <input id="fp-filter" type="text" placeholder="Filter folders..." />
+
+        <div id="fp-dir-list" class="stack-sm" style="max-height: 290px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="between" style="padding: 12px 16px; border-top: 2px solid var(--ink); background: var(--content);">
+        <span id="fp-selected-preview" class="small muted" style="font-weight: 700; word-break: break-all; flex: 1;"></span>
+        <button id="btn-fp-select" type="button" class="btn-primary btn-sm">&#x2713; Select This Folder</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Lightbox Modal -->
   <div id="lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="stack" style="align-items: center;">
@@ -4184,21 +4226,143 @@
     });
     document.getElementById("new-proj-name").addEventListener("input", updateNewProjectPreview);
     document.getElementById("new-proj-parent").addEventListener("input", updateNewProjectPreview);
-    document.getElementById("btn-pick-new-parent").addEventListener("click", async () => {
-      playPop();
-      const btn = document.getElementById("btn-pick-new-parent");
-      btn.disabled = true;
+    let fpTargetInputId = null;
+    let fpCallback = null;
+    let fpState = { currentPath: "", parentPath: null, drives: [], shortcuts: [], dirs: [] };
+
+    async function loadFolderPickerDir(targetPath) {
       try {
-        const res = await fetch("/api/pick-folder", { method: "POST" });
+        const res = await fetch(`/api/browse-dirs?path=${encodeURIComponent(targetPath || "")}`);
         const data = await res.json();
-        if (!data.ok) { showToast(data.error || "Picker unavailable"); return; }
-        if (!data.cancelled && data.path) {
-          document.getElementById("new-proj-parent").value = data.path;
-          updateNewProjectPreview();
+        if (!data.ok) {
+          showToast(data.error || "Could not read folder");
+          return;
         }
-      } finally {
-        btn.disabled = false;
+        fpState = data;
+        document.getElementById("fp-filter").value = "";
+        renderFolderPicker();
+      } catch (err) {
+        showToast("Folder browse error: " + err.message);
       }
+    }
+
+    function renderFolderPicker() {
+      document.getElementById("fp-current-path").textContent = fpState.currentPath || "";
+      document.getElementById("fp-selected-preview").textContent = fpState.currentPath || "";
+      document.getElementById("btn-fp-up").disabled = !fpState.parentPath;
+
+      const scWrap = document.getElementById("fp-shortcuts");
+      scWrap.innerHTML = "";
+      (fpState.shortcuts || []).forEach(sc => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = fpState.currentPath === sc.path ? "btn-primary btn-sm" : "btn-sm";
+        b.textContent = sc.label;
+        b.addEventListener("click", () => { playPop(); loadFolderPickerDir(sc.path); });
+        scWrap.appendChild(b);
+      });
+      (fpState.drives || []).forEach(drv => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = fpState.currentPath === drv ? "btn-primary btn-sm" : "btn-sm";
+        b.textContent = drv;
+        b.addEventListener("click", () => { playPop(); loadFolderPickerDir(drv); });
+        scWrap.appendChild(b);
+      });
+
+      const q = (document.getElementById("fp-filter").value || "").trim().toLowerCase();
+      const dirs = (fpState.dirs || []).filter(d => !q || d.name.toLowerCase().includes(q));
+      const list = document.getElementById("fp-dir-list");
+      list.innerHTML = "";
+      if (dirs.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No matching subfolders here. Click "Select This Folder" below or "+ New Folder" above.</div>`;
+        return;
+      }
+      dirs.forEach(d => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "role-btn";
+        btn.innerHTML = `
+          <span class="row" style="gap: 7px;">
+            <span>&#x1F4C1;</span>
+            <strong style="font-size: 13px;">${escapeHtml(d.name)}</strong>
+          </span>
+          <span class="row">
+            ${d.hasStudio ? `<span class="badge badge-ai">✓ Studio</span>` : ""}
+            ${d.hasGit ? `<span class="badge badge-berry">Git</span>` : ""}
+            <span class="small muted">Open &rsaquo;</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          playSwitch();
+          loadFolderPickerDir(d.fullPath);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function openFolderPicker(targetInputId, onSelect) {
+      playPop();
+      fpTargetInputId = targetInputId;
+      fpCallback = onSelect || null;
+      document.getElementById("form-fp-mkdir").classList.add("hidden");
+      const startVal = (document.getElementById(targetInputId)?.value || "").trim();
+      document.getElementById("folder-picker-modal").classList.remove("hidden");
+      loadFolderPickerDir(startVal);
+    }
+
+    document.getElementById("btn-fp-close").addEventListener("click", () => {
+      playPop();
+      document.getElementById("folder-picker-modal").classList.add("hidden");
+    });
+    document.getElementById("folder-picker-modal").addEventListener("click", (e) => {
+      if (e.target.id === "folder-picker-modal") document.getElementById("folder-picker-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-fp-up").addEventListener("click", () => {
+      if (fpState.parentPath) {
+        playSwitch();
+        loadFolderPickerDir(fpState.parentPath);
+      }
+    });
+    document.getElementById("fp-filter").addEventListener("input", renderFolderPicker);
+    document.getElementById("btn-fp-mkdir-toggle").addEventListener("click", () => {
+      playPop();
+      document.getElementById("form-fp-mkdir").classList.toggle("hidden");
+      document.getElementById("fp-mkdir-name").focus();
+    });
+    document.getElementById("btn-fp-mkdir-cancel").addEventListener("click", () => {
+      document.getElementById("form-fp-mkdir").classList.add("hidden");
+    });
+    document.getElementById("form-fp-mkdir").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const folderName = document.getElementById("fp-mkdir-name").value.trim();
+      if (!folderName) return;
+      const res = await fetch("/api/mkdir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ parentPath: fpState.currentPath, folderName })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Could not create folder");
+        return;
+      }
+      playPop();
+      document.getElementById("fp-mkdir-name").value = "";
+      document.getElementById("form-fp-mkdir").classList.add("hidden");
+      loadFolderPickerDir(data.createdPath);
+    });
+    document.getElementById("btn-fp-select").addEventListener("click", () => {
+      playChime();
+      if (fpTargetInputId && fpState.currentPath) {
+        document.getElementById(fpTargetInputId).value = fpState.currentPath;
+      }
+      if (typeof fpCallback === "function") fpCallback(fpState.currentPath);
+      document.getElementById("folder-picker-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-pick-new-parent").addEventListener("click", () => {
+      openFolderPicker("new-proj-parent", updateNewProjectPreview);
     });
     document.getElementById("btn-run-create-new").addEventListener("click", (e) => runCreateNewProject(e.currentTarget));
     document.getElementById("btn-copy-new-prompt").addEventListener("click", async () => {
@@ -4210,27 +4374,8 @@
       playPop();
       document.getElementById("install-modal").classList.add("hidden");
     });
-    document.getElementById("btn-pick-folder").addEventListener("click", async () => {
-      playPop();
-      const btn = document.getElementById("btn-pick-folder");
-      btn.disabled = true;
-      btn.textContent = "Opening picker...";
-      try {
-        const res = await fetch("/api/pick-folder", { method: "POST" });
-        const data = await res.json();
-        if (!data.ok) {
-          showToast(data.error || "Folder picker unavailable; paste path manually.");
-          return;
-        }
-        if (!data.cancelled && data.path) {
-          document.getElementById("install-target-folder").value = data.path;
-        }
-      } catch (err) {
-        showToast("Picker error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "📁 Browse Folder...";
-      }
+    document.getElementById("btn-pick-folder").addEventListener("click", () => {
+      openFolderPicker("install-target-folder");
     });
     document.getElementById("btn-run-auto-install").addEventListener("click", (e) => runAutoInstall(e.currentTarget));
     document.getElementById("btn-back-to-template").addEventListener("click", () => switchActiveProject(""));
@@ -4273,6 +4418,11 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const fp = document.getElementById("folder-picker-modal");
+        if (!fp.classList.contains("hidden")) {
+          fp.classList.add("hidden");
+          return;
+        }
         document.getElementById("lightbox").classList.add("hidden");
         document.getElementById("inbox-modal").classList.add("hidden");
         document.getElementById("install-modal").classList.add("hidden");

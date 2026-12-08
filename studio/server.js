@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const { spawn, spawnSync } = require("child_process");
 
 const BASE_PORT = Number(process.env.STUDIO_PORT || 3456);
@@ -169,76 +170,89 @@ function openUrlInBrowser(url) {
   openWithOS(url);
 }
 
-function pickFolderNative() {
-  return new Promise((resolve, reject) => {
-    if (process.platform === "win32") {
-      const seedPath = path.dirname(TEMPLATE_ROOT).replace(/'/g, "''");
-      const psScript = [
-        "Add-Type -AssemblyName System.Windows.Forms",
-        "$f = New-Object System.Windows.Forms.Form",
-        "$f.TopMost = $true",
-        "$d = New-Object System.Windows.Forms.FolderBrowserDialog",
-        "$d.Description = 'Select your game project folder for Solo Game Studio'",
-        `$d.SelectedPath = '${seedPath}'`,
-        "$res = $d.ShowDialog($f)",
-        "$f.Dispose()",
-        "if ($res -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.SelectedPath }"
-      ].join("; ");
+function browseDirectories(requestedPath) {
+  const defaultRoot = path.dirname(TEMPLATE_ROOT);
+  let currentPath = defaultRoot;
 
-      const child = spawn("powershell.exe", ["-NoProfile", "-STA", "-Command", psScript], {
-        shell: false,
-        windowsHide: false
-      });
-      let stdout = "";
-      let stderr = "";
-      child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-      child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
-      child.on("close", (code) => {
-        if (code !== 0 && stderr.trim()) {
-          reject(new Error(stderr.trim()));
-          return;
-        }
-        resolve(stdout.trim());
-      });
-      child.on("error", reject);
-      return;
+  if (typeof requestedPath === "string" && requestedPath.trim()) {
+    const candidate = path.resolve(requestedPath.trim());
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) {
+      currentPath = candidate;
     }
+  }
+  if (!fs.existsSync(currentPath) || !fs.statSync(currentPath).isDirectory()) {
+    currentPath = os.homedir();
+  }
 
-    if (process.platform === "darwin") {
-      const child = spawn("osascript", ["-e", 'POSIX path of (choose folder with prompt "Select folder for Solo Game Studio")'], {
-        shell: false
-      });
-      let stdout = "";
-      let stderr = "";
-      child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-      child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
-      child.on("close", (code) => {
-        if (code !== 0) {
-          if (stderr.includes("-128")) { resolve(""); return; }
-          reject(new Error(stderr.trim() || "Folder picker cancelled"));
-          return;
-        }
-        resolve(stdout.trim().replace(/\/+$/, ""));
-      });
-      child.on("error", reject);
-      return;
+  const rawParent = path.dirname(currentPath);
+  const parentPath = rawParent && rawParent !== currentPath ? rawParent : null;
+
+  const skipNames = new Set(["$RECYCLE.BIN", "System Volume Information", "Recovery"]);
+  const dirs = [];
+  try {
+    const items = fs.readdirSync(currentPath, { withFileTypes: true });
+    for (const item of items) {
+      if (!item.isDirectory()) continue;
+      if (skipNames.has(item.name)) continue;
+      const fullPath = path.join(currentPath, item.name);
+      let hasStudio = false;
+      let hasGit = false;
+      try {
+        hasStudio = fs.existsSync(path.join(fullPath, "studio", "game-tracker.json"));
+        hasGit = fs.existsSync(path.join(fullPath, ".git"));
+      } catch {
+        // Ignore permission-restricted probe
+      }
+      dirs.push({ name: item.name, fullPath, hasStudio, hasGit });
     }
+  } catch (err) {
+    return { status: 403, payload: { ok: false, error: `Cannot read folder: ${err.message}` } };
+  }
 
-    if (process.platform === "linux") {
-      const child = spawn("zenity", ["--file-selection", "--directory", "--title=Select folder for Solo Game Studio"], {
-        shell: false
-      });
-      let stdout = "";
-      child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-      child.on("close", (code) => {
-        resolve(code === 0 ? stdout.trim() : "");
-      });
-      child.on("error", () => reject(new Error("zenity not found; paste the folder path directly.")));
-      return;
-    }
+  dirs.sort((a, b) => a.name.localeCompare(b.name));
 
-    reject(new Error("Folder picker unavailable on this OS; paste the path directly."));
+  const home = os.homedir();
+  const shortcutCandidates = [
+    { label: "Scratch", path: path.dirname(TEMPLATE_ROOT) },
+    { label: "Home", path: home },
+    { label: "Desktop", path: path.join(home, "Desktop") },
+    { label: "Documents", path: path.join(home, "Documents") }
+  ];
+  const shortcuts = shortcutCandidates.filter(s => {
+    try { return fs.existsSync(s.path) && fs.statSync(s.path).isDirectory(); } catch { return false; }
   });
+
+  const drives = [];
+  if (process.platform === "win32") {
+    for (let code = 67; code <= 90; code++) {
+      const drv = `${String.fromCharCode(code)}:\\`;
+      try { if (fs.existsSync(drv)) drives.push(drv); } catch {}
+    }
+  } else {
+    drives.push("/");
+  }
+
+  return {
+    status: 200,
+    payload: { ok: true, currentPath, parentPath, drives, shortcuts, dirs }
+  };
+}
+
+function createSubdirectory(parentPath, folderName) {
+  if (typeof parentPath !== "string" || !parentPath.trim()) {
+    return { status: 400, payload: { ok: false, error: "Missing parentPath" } };
+  }
+  const cleanName = typeof folderName === "string" ? folderName.trim() : "";
+  if (!cleanName || cleanName === "." || cleanName === ".." || /[\\/:*?"<>|]/.test(cleanName)) {
+    return { status: 400, payload: { ok: false, error: "Invalid folder name" } };
+  }
+  const resolvedParent = path.resolve(parentPath.trim());
+  if (!fs.existsSync(resolvedParent) || !fs.statSync(resolvedParent).isDirectory()) {
+    return { status: 404, payload: { ok: false, error: `Parent folder not found: ${resolvedParent}` } };
+  }
+  const createdPath = path.join(resolvedParent, cleanName);
+  fs.mkdirSync(createdPath, { recursive: true });
+  return { status: 200, payload: { ok: true, createdPath } };
 }
 
 function listSiblingProjects() {
@@ -970,13 +984,24 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (req.method === "POST" && pathname === "/api/pick-folder") {
+    if (req.method === "GET" && pathname === "/api/browse-dirs") {
+      const reqPath = parsedUrl.searchParams.get("path") || "";
+      const resData = browseDirectories(reqPath);
+      sendJson(res, resData.status, resData.payload);
+      return;
+    }
+
+    if (req.method === "POST" && pathname === "/api/mkdir") {
+      const rawBody = await readRequestBody(req);
+      let body = {};
       try {
-        const picked = await pickFolderNative();
-        sendJson(res, 200, { ok: true, cancelled: !picked, path: picked });
-      } catch (err) {
-        sendJson(res, 400, { ok: false, error: err.message });
+        body = rawBody ? JSON.parse(rawBody) : {};
+      } catch {
+        sendJson(res, 400, { ok: false, error: "Invalid JSON" });
+        return;
       }
+      const resData = createSubdirectory(body.parentPath, body.folderName);
+      sendJson(res, resData.status, resData.payload);
       return;
     }
 
