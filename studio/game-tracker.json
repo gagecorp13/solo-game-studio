@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08T01:02:26.728Z",
+  "game": {
+    "projectLinked": false,
+    "title": "Untitled Indie Project",
+    "genre": "Action / Puzzle",
+    "engine": "Godot / Unity",
+    "targetLaunch": "TBD",
+    "currentStageIndex": 0
+  },
+  "quickLinks": {
+    "projectFolder": "",
+    "latestBuild": {
+      "version": "v0.1.0-dev",
+      "folderPath": "builds",
+      "exeOrBatPath": "builds/test-game.bat",
+      "path": "builds",
+      "launchTarget": "builds/test-game.bat",
+      "url": "",
+      "updatedAt": "2026-12-07T19:20:00-07:00",
+      "notes": "Sample test launcher ready — point exeOrBatPath to your game's .exe or .bat test script.",
+      "history": [
+        {
+          "id": "bld-1",
+          "version": "v0.1.0-dev",
+          "date": "2026-12-07",
+          "folderPath": "builds",
+          "exeOrBatPath": "builds/test-game.bat",
+          "notes": "Initial studio harness & test launcher."
+        }
+      ]
+    },
+    "artReferences": [
+      {
+        "id": "art-ref-1",
+        "label": "Local Art References Folder",
+        "urlOrPath": "art/references",
+        "category": "Folder",
+        "notes": "Drop PNG/JPG/WebP/SVG concept art & moodboards here for automatic thumbnail preview."
+      },
+      {
+        "id": "art-ref-2",
+        "label": "Moodboard / Inspiration Board",
+        "urlOrPath": "https://www.pinterest.com",
+        "category": "Moodboard",
+        "notes": "Replace with your Figma, Miro, Pureref, or Pinterest board URL."
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc-bible",
+        "label": "Game Bible",
+        "icon": "📖",
+        "relPath": "docs/game-bible.md",
+        "category": "Core",
+        "pinned": true
+      },
+      {
+        "id": "doc-art",
+        "label": "Art Direction",
+        "icon": "🎨",
+        "relPath": "docs/art-direction.md",
+        "category": "Art",
+        "pinned": true
+      },
+      {
+        "id": "doc-mech",
+        "label": "Mechanics Spec",
+        "icon": "🎮",
+        "relPath": "docs/mechanics-spec.md",
+        "category": "Design",
+        "pinned": true
+      },
+      {
+        "id": "doc-audio",
+        "label": "Audio Design",
+        "icon": "🔊",
+        "relPath": "docs/audio-design.md",
+        "category": "Audio",
+        "pinned": true
+      },
+      {
+        "id": "doc-story",
+        "label": "Narrative",
+        "icon": "✍️",
+        "relPath": "docs/narrative.md",
+        "category": "Story",
+        "pinned": true
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Concept & Core Loop",
+      "goal": "Define the genre, core gameplay mechanic, target platform, and indie scope (editable to match your exact Step 1).",
+      "milestoneStatus": "in_progress",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s1-t1",
+          "roleId": "founder-biz",
+          "text": "Lock target platform, budget ceiling, and realistic solo scope.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s1-t2",
+          "roleId": "creative-art-dir",
+          "text": "Pick the core genre hook and write a 1-paragraph game pitch.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s1-t3",
+          "roleId": "combat-proto",
+          "text": "Build a bare-bones greybox prototype testing the core mechanic.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s1-t4",
+          "roleId": "producer-scope",
+          "text": "Map out the 8-stage roadmap and must-have vs. cut-list.",
+          "status": "ready_for_review",
+          "updatedBy": "ai"
+        },
+        {
+          "id": "s1-t5",
+          "roleId": "lead-playtester",
+          "text": "Playtest the unthemed core toy to confirm the loop is genuinely fun.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Creative Design",
+      "goal": "Settle on an original theme and the key elements players will remember.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s2-t1",
+          "roleId": "creative-art-dir",
+          "text": "Lock the original theme, tone, and 3 signature elements players will remember.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s2-t2",
+          "roleId": "narrative-dialogue",
+          "text": "Write a concise 1-page theme/world bible and key terminology.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s2-t3",
+          "roleId": "concept-visdev",
+          "text": "Generate theme moodboards and visual anchor concepts for signature elements.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s2-t4",
+          "roleId": "systems-balance",
+          "text": "Translate the theme into core entities, rules, and progression hooks.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s2-t5",
+          "roleId": "marketing-store",
+          "text": "Test the theme's 10-second pitch and visual hook for store appeal.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": "Art Direction",
+      "goal": "Establish a consistent style and create the core assets first.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s3-t1",
+          "roleId": "creative-art-dir",
+          "text": "Approve the locked visual style guide (palette, silhouettes, lighting, camera).",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s3-t2",
+          "roleId": "concept-visdev",
+          "text": "Create style reference sheets and turnarounds for hero and key props.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s3-t3",
+          "roleId": "assets-3d-vfx",
+          "text": "Build the core reusable asset kit (hero model/sprites, tiles, textures, base VFX).",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s3-t4",
+          "roleId": "ui-ux-design",
+          "text": "Define typography, icon language, and HUD/home-screen visual templates.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s3-t5",
+          "roleId": "shaders-tools-ops",
+          "text": "Author core shaders, lighting rig, and automated asset import checks.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Benchmark Level",
+      "goal": "Make only a polished demo with the home screen and one level.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s4-t1",
+          "roleId": "ui-input-prog",
+          "text": "Build the polished home screen, start flow, pause menu, and input bindings.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s4-t2",
+          "roleId": "gameplay-coder",
+          "text": "Wire the complete end-to-end demo loop (start, play, win/lose, retry).",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s4-t3",
+          "roleId": "level-encounter",
+          "text": "Build and dress one complete, representative vertical-slice level.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s4-t4",
+          "roleId": "audio-music",
+          "text": "Integrate main menu theme, core SFX, and basic audio event triggers.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s4-t5",
+          "roleId": "lead-playtester",
+          "text": "Play the 1-level demo end-to-end and lock it as the studio quality bar.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Core Development",
+      "goal": "Refine the controls, sound effects, animations, and feedback.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s5-t1",
+          "roleId": "gameplay-coder",
+          "text": "Refine controls (coyote time, input buffering, edge cases, crisp responsiveness).",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s5-t2",
+          "roleId": "combat-proto",
+          "text": "Tune hit-stop, screen shake, timing curves, and tactile feedback.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s5-t3",
+          "roleId": "assets-3d-vfx",
+          "text": "Upgrade animations, impact particles, and visual state tells.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s5-t4",
+          "roleId": "audio-music",
+          "text": "Layer crisp SFX, foley variations, dynamic feedback cues, and clean mix buses.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s5-t5",
+          "roleId": "lead-playtester",
+          "text": "Run daily hands-on feel passes until every interaction feels tight and juicy.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-6",
+      "title": "Mass Production",
+      "goal": "Build a level generator, a solver, and difficulty assessment tools.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s6-t1",
+          "roleId": "gameplay-coder",
+          "text": "Build the parametric/procedural level generator and deterministic level format.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s6-t2",
+          "roleId": "systems-balance",
+          "text": "Build the automated level solver and difficulty assessment scorer.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s6-t3",
+          "roleId": "shaders-tools-ops",
+          "text": "Build batch generation, quality filtering, and difficulty-curve inspection tools.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s6-t4",
+          "roleId": "level-encounter",
+          "text": "Curate generated levels into a smooth difficulty ramp and polish landmark stages.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s6-t5",
+          "roleId": "narrative-dialogue",
+          "text": "Add chapter beats, tutorial prompts, unlock text, and localization tables.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-7",
+      "title": "Automated QA",
+      "goal": "Have an Agent actually playtest, take screenshots, and check for issues.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s7-t1",
+          "roleId": "backend-auto-qa",
+          "text": "Run autonomous playtest Agents across all levels to catch softlocks, crashes, and perf dips.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s7-t2",
+          "roleId": "shaders-tools-ops",
+          "text": "Capture automated screenshot matrices across resolutions for visual anomaly checks.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s7-t3",
+          "roleId": "manual-qa",
+          "text": "Triage Agent-flagged screenshots and logs, plus run human edge-case playtests.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s7-t4",
+          "roleId": "ui-input-prog",
+          "text": "Fix UI clipping, gamepad focus traps, localization overflow, and accessibility bugs.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s7-t5",
+          "roleId": "founder-biz",
+          "text": "Complete store compliance checklists and sign off on the release candidate.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    },
+    {
+      "id": "stage-8",
+      "title": "Launch and Iteration",
+      "goal": "Keep optimizing based on real player behavior data.",
+      "milestoneStatus": "not_started",
+      "agreedAt": null,
+      "tasks": [
+        {
+          "id": "s8-t1",
+          "roleId": "backend-auto-qa",
+          "text": "Instrument live player telemetry (level drop-offs, win rates, session length, crashes).",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s8-t2",
+          "roleId": "marketing-store",
+          "text": "Ship launch trailer, store capsules, patch notes, and update highlights.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s8-t3",
+          "roleId": "community-partners",
+          "text": "Engage players on Discord/Steam/Reddit, work with creators, and gather feedback.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s8-t4",
+          "roleId": "systems-balance",
+          "text": "Analyze player behavior funnels to pinpoint difficulty spikes and balance tweaks.",
+          "status": "todo",
+          "updatedBy": "system"
+        },
+        {
+          "id": "s8-t5",
+          "roleId": "producer-scope",
+          "text": "Prioritize data-driven post-launch patches, QoL fixes, and content updates.",
+          "status": "todo",
+          "updatedBy": "system"
+        }
+      ]
+    }
+  ],
+  "todos": [
+    {
+      "id": "todo-1",
+      "text": "Review & customize Game Title, Genre, Engine, and Stage 1 goal.",
+      "roleId": "founder-biz",
+      "stageIndex": 0,
+      "priority": "high",
+      "status": "todo",
+      "updatedBy": "system",
+      "createdAt": "2026-12-07T18:00:00-07:00"
+    },
+    {
+      "id": "todo-2",
+      "text": "Drop initial concept art / moodboard images into art/references.",
+      "roleId": "concept-visdev",
+      "stageIndex": 0,
+      "priority": "medium",
+      "status": "todo",
+      "updatedBy": "system",
+      "createdAt": "2026-12-07T18:00:00-07:00"
+    },
+    {
+      "id": "todo-3",
+      "text": "Set up live 2-way studio dashboard & workspace sync rule (.agent/rules/studio-tracker.md).",
+      "roleId": "shaders-tools-ops",
+      "stageIndex": 0,
+      "priority": "high",
+      "status": "ready_for_review",
+      "updatedBy": "ai",
+      "createdAt": "2026-12-07T18:00:00-07:00"
+    }
+  ],
+  "playtests": [
+    {
+      "id": "pt-1",
+      "date": "2026-12-07",
+      "buildVersion": "v0.1.0-dev",
+      "rating": 4,
+      "feltGreat": "Sample entry: Core movement/input loop feels responsive.",
+      "feltOff": "Sample entry: Needs clearer visual feedback on failure state.",
+      "nextTweak": "Add brief hit-stop + audio cue before resetting."
+    }
+  ],
+  "bugs": [
+    {
+      "id": "bug-1",
+      "title": "Sample bug: Verify pause menu focus trap on gamepad return",
+      "severity": "polish",
+      "status": "open",
+      "source": "human",
+      "buildVersion": "v0.1.0-dev",
+      "reproSteps": "Open pause menu, press B/Esc twice quickly.",
+      "screenshotPath": "",
+      "createdAt": "2026-12-07T18:00:00-07:00"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dec-1",
+      "date": "2026-12-07",
+      "type": "decision",
+      "title": "Use 8-stage vertical-slice-first pipeline with human approval gate",
+      "rationale": "Avoid mass-producing levels or art before Stage 4 Benchmark Level proves the game feels great.",
+      "impact": "AI marks completed subtasks Ready for Review; solo founder signs off on milestones."
+    },
+    {
+      "id": "dec-2",
+      "date": "2026-12-07",
+      "type": "scope_cut",
+      "title": "Defer online multiplayer / leaderboards until after Benchmark Level",
+      "rationale": "Keep Stage 1-4 laser-focused on solo core gameplay loop and polish.",
+      "impact": "Saves ~2-3 weeks in early development; can revisit in Stage 6+."
+    }
+  ],
+  "launchChecklist": {
+    "kpis": {
+      "wishlists": 0,
+      "demoPlayers": 0,
+      "avgSessionMin": 0,
+      "retentionD1Pct": 0
+    },
+    "items": [
+      {
+        "id": "lc-1",
+        "category": "Storefront",
+        "text": "Steam / itch.io capsule art, 5+ screenshots, and 60s gameplay trailer.",
+        "status": "todo",
+        "updatedBy": "system"
+      },
+      {
+        "id": "lc-2",
+        "category": "Storefront",
+        "text": "Short & long store description + tags + system requirements.",
+        "status": "todo",
+        "updatedBy": "system"
+      },
+      {
+        "id": "lc-3",
+        "category": "Legal & Ratings",
+        "text": "Age rating questionnaires, privacy policy URL, and asset license audit.",
+        "status": "todo",
+        "updatedBy": "system"
+      },
+      {
+        "id": "lc-4",
+        "category": "Localization",
+        "text": "Verify UI text expansion and translated store/in-game strings.",
+        "status": "todo",
+        "updatedBy": "system"
+      },
+      {
+        "id": "lc-5",
+        "category": "Telemetry",
+        "text": "Verify opt-in/anonymous level drop-off, win rate, and crash reporting.",
+        "status": "todo",
+        "updatedBy": "system"
+      }
+    ],
+    "contacts": [
+      {
+        "id": "ct-1",
+        "name": "Example Indie Curator",
+        "channel": "YouTube / Steam Curator",
+        "status": "Planned",
+        "notes": "Reach out once Benchmark Level demo (Stage 4) is playable."
+      }
+    ]
+  },
+  "budget": {
+    "ceilingUsd": 500,
+    "entries": [
+      {
+        "id": "bud-1",
+        "date": "2026-12-07",
+        "category": "Store Fees",
+        "description": "Steam Direct App Fee (Planned)",
+        "amountUsd": 100,
+        "status": "planned"
+      }
+    ]
+  }
+}

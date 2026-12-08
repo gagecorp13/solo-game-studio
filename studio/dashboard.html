@@ -1,0 +1,4294 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solo Game Studio — Indie Workbench</title>
+  <style>
+    :root,
+    html[data-vibe="cream"] {
+      --bg: #FBF8F1;
+      --dot: #D9CEBE;
+      --card: #FFFFFF;
+      --content: #F4EDE0;
+      --hover-tint: #FFFDF7;
+      --ink: #26211D;
+      --muted: #665C52;
+      --primary: #2563EB;
+      --primary-bg: #DBEAFE;
+      --primary-fg: #FFFFFF;
+      --success: #059669;
+      --success-bg: #D1FAE5;
+      --warning: #B45309;
+      --warning-bg: #FEF08A;
+      --coral: #E11D48;
+      --coral-bg: #FFE4E6;
+      --berry: #7C3AED;
+      --berry-bg: #EDE9FE;
+    }
+
+    html[data-vibe="mint"] {
+      --bg: #EFFAF5;
+      --dot: #BCE2D1;
+      --card: #FFFFFF;
+      --content: #E1F4EC;
+      --hover-tint: #F8FEFB;
+      --ink: #192B24;
+      --muted: #4D6B5F;
+      --primary: #0284C7;
+      --primary-bg: #E0F2FE;
+      --primary-fg: #FFFFFF;
+      --success: #059669;
+      --success-bg: #CCFBF1;
+      --warning: #C2410C;
+      --warning-bg: #FFEDD5;
+      --coral: #E11D48;
+      --coral-bg: #FFE4E6;
+      --berry: #7C3AED;
+      --berry-bg: #EDE9FE;
+    }
+
+    html[data-vibe="peach"] {
+      --bg: #FFF6EE;
+      --dot: #E7CDB9;
+      --card: #FFFFFF;
+      --content: #FDECE0;
+      --hover-tint: #FFFBF7;
+      --ink: #2E1F19;
+      --muted: #70584E;
+      --primary: #2563EB;
+      --primary-bg: #DBEAFE;
+      --primary-fg: #FFFFFF;
+      --success: #0D9488;
+      --success-bg: #CCFBF1;
+      --warning: #C2410C;
+      --warning-bg: #FEF08A;
+      --coral: #E11D48;
+      --coral-bg: #FFE4E6;
+      --berry: #9333EA;
+      --berry-bg: #F3E8FF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Nunito", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 22px; }
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .subcard {
+      background: var(--content);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 6px; }
+
+    .grid-meta {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .grid-pipeline {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (min-width: 640px) {
+      .grid-pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1200px) {
+      .grid-pipeline { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+
+    .grid-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .grid-workspace { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .grid-art {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-art { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .grid-art { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+      transition: box-shadow 0.12s, background-color 0.12s;
+    }
+    input:focus, select:focus, textarea:focus {
+      background: var(--hover-tint);
+      box-shadow: 0 0 0 3px var(--primary-bg);
+    }
+
+    /* Tactile Pushable Buttons */
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 7px 12px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transform: translate(0, 0);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+    button:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+      background: var(--hover-tint);
+    }
+    button:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary);
+      filter: brightness(1.06);
+    }
+    button.btn-success {
+      background: var(--success-bg);
+      color: var(--ink);
+    }
+    button.btn-warning {
+      background: var(--warning-bg);
+      color: var(--ink);
+    }
+    button.btn-danger {
+      background: var(--coral-bg);
+      color: var(--coral);
+    }
+    button.btn-berry {
+      background: var(--berry-bg);
+      color: var(--berry);
+    }
+    button.btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    button.btn-sm:hover:not(:disabled) {
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+    button.btn-sm:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    /* Vibe Switcher Pills */
+    .vibe-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .vibe-pill[aria-pressed="true"] {
+      background: var(--warning-bg);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--content);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .badge-human { background: var(--primary-bg); color: var(--ink); }
+    .badge-ai { background: var(--success-bg); color: var(--ink); }
+    .badge-together { background: var(--warning-bg); color: var(--ink); }
+    .badge-error { background: var(--coral-bg); color: var(--coral); }
+    .badge-berry { background: var(--berry-bg); color: var(--berry); }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+      border: 1.5px solid var(--ink);
+    }
+    .dot-human { background: var(--primary); }
+    .dot-ai { background: var(--success); }
+    .dot-together {
+      background: linear-gradient(90deg, var(--warning-bg) 50%, #FFFFFF 50%);
+    }
+
+    /* Cozy Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px 2px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      font-size: 13px;
+      background: var(--card);
+      color: var(--ink);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--warning-bg);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    /* Overworld Quest Stage Tiles */
+    .stage-tile {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      min-height: 118px;
+      position: relative;
+    }
+    .stage-tile.is-current {
+      background: var(--primary-bg);
+    }
+    .stage-tile.is-agreed {
+      background: var(--success-bg);
+    }
+    .stage-tile.is-review {
+      background: var(--warning-bg);
+    }
+    .stage-tile.is-viewing {
+      outline: 3px solid var(--berry);
+      outline-offset: 2px;
+    }
+
+    /* Custom Bouncy Checkboxes */
+    input[type="checkbox"].bouncy-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 21px;
+      height: 21px;
+      margin: 1px 0 0 0;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      background: var(--card);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-grid;
+      place-content: center;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.12s ease;
+    }
+    input[type="checkbox"].bouncy-cb:hover {
+      transform: scale(1.08);
+    }
+    input[type="checkbox"].bouncy-cb:checked {
+      background: var(--success);
+      transform: scale(1.04);
+    }
+    input[type="checkbox"].bouncy-cb:checked::after {
+      content: "✓";
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .task-row.is-review {
+      background: var(--warning-bg);
+    }
+    .task-row.is-done {
+      background: var(--content);
+      opacity: 0.78;
+      box-shadow: none;
+    }
+    .task-text-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .role-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 9px 11px;
+      background: var(--card);
+    }
+    .role-btn.is-active {
+      background: var(--primary-bg);
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .title-lg { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .title-md { font-size: 15px; font-weight: 800; margin: 0; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: var(--warning-bg);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 4px 4px 0px var(--ink);
+      font-size: 13px;
+      max-width: 360px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(38, 33, 29, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      background: var(--card);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .modal-card {
+      width: min(1040px, 96vw);
+      max-height: 90vh;
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0px var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .doc-editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .doc-editor-grid.is-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    @media (max-width: 760px) {
+      .doc-editor-grid.is-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .md-preview {
+      background: var(--content);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-y: auto;
+      min-height: 360px;
+      max-height: 58vh;
+      line-height: 1.55;
+    }
+    .md-preview h1 { font-size: 20px; font-weight: 800; margin: 0 0 10px 0; border-bottom: 2px dashed var(--dot); padding-bottom: 6px; }
+    .md-preview h2 { font-size: 16px; font-weight: 800; margin: 16px 0 8px 0; }
+    .md-preview h3 { font-size: 14px; font-weight: 800; margin: 12px 0 6px 0; }
+    .md-preview p { margin: 6px 0; }
+    .md-preview ul { margin: 6px 0 10px 0; padding-left: 20px; }
+    .md-preview li { margin: 3px 0; }
+    .md-preview blockquote { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--primary); background: var(--card); border-radius: 6px; color: var(--muted); }
+    .md-preview code { background: var(--card); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+    .md-preview hr { border: none; border-top: 2px dashed var(--dot); margin: 12px 0; }
+
+    .diff-pre {
+      margin: 6px 0 0 0;
+      padding: 10px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 200px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- Untracked Project Banner (Very Top) -->
+    <div id="untracked-banner" class="card between hidden" style="background: var(--warning-bg); padding: 12px 16px;">
+      <div class="row" style="flex: 1; min-width: 240px;">
+        <button id="btn-untracked-status" type="button" class="btn-danger btn-sm">
+          &#x26A0;&#xFE0F; Not Currently Tracking Project
+        </button>
+        <span class="small" style="font-weight: 700;">
+          Template mode &mdash; copy into a game repo or mark this folder active to begin tracking.
+        </span>
+      </div>
+      <div class="row">
+        <button id="btn-install-new" type="button" class="btn-success btn-sm">
+          &#x2728; New Project
+        </button>
+        <button id="btn-install-existing" type="button" class="btn-primary btn-sm">
+          &#x1F4C2; Install to Existing Project
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Studio Workbench Header -->
+    <header class="card stack">
+      <div class="between">
+        <div class="row" style="gap: 10px;">
+          <!-- Studio Crest SVG -->
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+            <rect x="2" y="4" width="32" height="28" rx="8" fill="#FEF08A" stroke="#26211D" stroke-width="2.5"/>
+            <rect x="7" y="9" width="22" height="11" rx="3" fill="#FFFFFF" stroke="#26211D" stroke-width="2"/>
+            <path d="M11 25H15M13 23V27" stroke="#26211D" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22.5" cy="25.5" r="1.8" fill="#E11D48" stroke="#26211D" stroke-width="1.2"/>
+            <circle cx="26.5" cy="23.8" r="1.8" fill="#2563EB" stroke="#26211D" stroke-width="1.2"/>
+          </svg>
+          <div>
+            <div class="row">
+              <h1 class="title-lg">Solo Game Studio Workbench</h1>
+              <span id="live-pill" class="badge">
+                <span id="live-dot" class="dot" style="background: var(--warning);"></span>
+                <span id="live-text">Connecting...</span>
+              </span>
+              <span id="sync-time" class="small muted tabular"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="btn-ai-inbox" type="button" class="btn-success btn-sm" title="View AI document change inbox">
+            &#x1F7E2; AI Synced
+          </button>
+          <button id="btn-review-jump" type="button" class="btn-warning hidden">
+            &#x1F514; Needs Review (<span id="review-badge-count">0</span>)
+          </button>
+          <div class="row" role="group" aria-label="Studio daylight theme">
+            <button type="button" class="vibe-pill" data-vibe="cream" aria-pressed="true">Cream</button>
+            <button type="button" class="vibe-pill" data-vibe="mint" aria-pressed="false">Mint</button>
+            <button type="button" class="vibe-pill" data-vibe="peach" aria-pressed="false">Peach</button>
+          </div>
+          <button id="btn-sfx" type="button" class="btn-berry btn-sm" title="Toggle cozy UI sound effects">SFX: On</button>
+          <button id="btn-header-install" type="button" class="btn-sm" title="How to install & connect any AI">? Install</button>
+        </div>
+      </div>
+
+      <!-- Editable Game Metadata -->
+      <div class="grid-meta">
+        <label class="field">
+          <span class="field-label">Game Title</span>
+          <input id="meta-title" type="text" />
+        </label>
+        <label class="field">
+          <span class="field-label">Genre</span>
+          <input id="meta-genre" type="text" />
+        </label>
+        <label class="field">
+          <span class="field-label">Engine / Stack</span>
+          <input id="meta-engine" type="text" />
+        </label>
+        <label class="field">
+          <span class="field-label">Target Launch / Milestone</span>
+          <input id="meta-target" type="text" />
+        </label>
+      </div>
+
+      <!-- Studio XP + Quick Links -->
+      <div class="between" style="padding-top: 6px; border-top: 2px dashed var(--dot);">
+        <div class="row" style="flex: 1; min-width: 260px;">
+          <span id="studio-level-pill" class="badge badge-berry">LVL 1 &bull; Garage Spark</span>
+          <span id="header-current-stage" class="badge badge-human"></span>
+          <div style="flex: 1; min-width: 130px; max-width: 280px;">
+            <div class="progress-track">
+              <div id="overall-progress-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <span id="overall-progress-text" class="small muted tabular" style="font-weight: 700;">0 / 40 agreed (0%)</span>
+        </div>
+
+        <div class="row">
+          <button id="ql-open-project" type="button">&#x1F4C1; Project Folder</button>
+          <button id="ql-open-art" type="button">&#x1F3A8; Art Folder</button>
+          <button id="ql-jump-art" type="button">&#x1F527; Builds &amp; Art</button>
+          <button id="ql-jump-todos" type="button">&#x2705; Realtime Todos</button>
+        </div>
+      </div>
+
+      <!-- Latest Build & Test Strip -->
+      <div class="subcard between" style="padding: 10px 12px; background: var(--success-bg);">
+        <div class="row" style="flex: 1; min-width: 240px;">
+          <span class="badge" id="hdr-build-ver" style="background: var(--card);">Latest: v0.1.0-dev</span>
+          <span id="hdr-build-date" class="small tabular" style="font-weight: 700;"></span>
+          <span id="hdr-build-notes" class="small" style="flex: 1; min-width: 160px;"></span>
+        </div>
+        <div class="row">
+          <button id="hdr-build-folder" type="button" class="btn-sm">&#x1F4C2; Folder: builds</button>
+          <button id="hdr-build-exe" type="button" class="btn-primary btn-sm">&#x25B6; Run Test: test-game.bat</button>
+          <button id="hdr-build-url" type="button" class="btn-sm hidden">&#x1F310; Open WebGL URL</button>
+        </div>
+      </div>
+
+      <!-- Key Studio Docs Quick-Links Strip -->
+      <div class="subcard between" style="padding: 9px 12px; background: var(--berry-bg);">
+        <div id="header-docs-strip" class="row" style="flex: 1;"></div>
+        <div class="row">
+          <button id="btn-header-new-doc" type="button" class="btn-sm">+ New Doc</button>
+          <button id="btn-header-open-docs" type="button" class="btn-sm">&#x1F4C2; docs/</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button class="tab-btn" data-tab="pipeline" aria-selected="true">&#x1F5FA;&#xFE0F; Quest Map &amp; Studio</button>
+      <button class="tab-btn" data-tab="todos" aria-selected="false">&#x2705; Realtime Todos &amp; Review</button>
+      <button class="tab-btn" data-tab="art" aria-selected="false">&#x1F3A8; Builds, Art &amp; Links</button>
+      <button class="tab-btn" data-tab="qa" aria-selected="false">&#x1F41B; Playtest &amp; Bugs</button>
+      <button class="tab-btn" data-tab="decisions" aria-selected="false">&#x1F9ED; Decisions &amp; Scope</button>
+      <button class="tab-btn" data-tab="launch" aria-selected="false">&#x1F680; Launch &amp; Budget</button>
+    </nav>
+
+    <!-- TAB 1: Quest Map & Studio -->
+    <section id="tab-pipeline" class="stack">
+      <div class="between">
+        <span class="small" style="font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;">
+          &#x1F3AE; 8-Stage Game Quest Map (Click any stage to inspect)
+        </span>
+        <div class="row small" style="font-weight: 700;">
+          <span class="row" style="gap: 5px;"><span class="dot dot-human"></span> You Do</span>
+          <span class="row" style="gap: 5px;"><span class="dot dot-ai"></span> I Do (AI)</span>
+          <span class="row" style="gap: 5px;"><span class="dot dot-together"></span> We Do Together</span>
+        </div>
+      </div>
+
+      <div id="pipeline-strip" class="grid-pipeline"></div>
+
+      <div class="grid-workspace">
+        <!-- Left: Stage Tasks & Milestone Approval -->
+        <div class="card stack">
+          <div class="stack" style="padding-bottom: 12px; border-bottom: 2px dashed var(--dot);">
+            <div class="between" style="align-items: flex-start;">
+              <div class="stack-sm" style="flex: 1; min-width: 220px;">
+                <div class="row">
+                  <span id="stage-badge" class="badge"></span>
+                  <span id="stage-counts" class="small muted tabular" style="font-weight: 700;"></span>
+                </div>
+                <h2 id="stage-title" class="title-lg"></h2>
+                <p id="stage-goal" class="muted" style="margin: 0;"></p>
+              </div>
+              <div class="row">
+                <button id="btn-edit-stage" type="button">Edit Stage</button>
+                <button id="btn-set-current" type="button" class="hidden">Set as Current</button>
+                <button id="btn-agree-advance" type="button" class="btn-success hidden">Agree Milestone &amp; Advance &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Milestone Review Banner -->
+            <div id="milestone-review-banner" class="subcard between hidden" style="background: var(--warning-bg);">
+              <div class="stack-sm">
+                <span class="small" style="font-weight: 800;">&#x2728; Milestone Ready for Your Agreement!</span>
+                <span class="small">Gemini finished work on this stage. Review the checklist below, then Agree &amp; Advance or Send Back.</span>
+              </div>
+              <div class="row">
+                <button id="btn-milestone-return" type="button" class="btn-danger btn-sm">Send Back</button>
+                <button id="btn-milestone-agree" type="button" class="btn-success btn-sm">Agree &amp; Complete Milestone</button>
+              </div>
+            </div>
+
+            <!-- Inline Edit Stage Form -->
+            <div id="edit-stage-box" class="subcard stack hidden">
+              <div class="small" style="font-weight: 800;">Customize Stage Name &amp; Goal</div>
+              <label class="field">
+                <span class="field-label">Stage Name</span>
+                <input id="edit-stage-title" type="text" />
+              </label>
+              <label class="field">
+                <span class="field-label">Stage Goal</span>
+                <textarea id="edit-stage-goal" rows="2"></textarea>
+              </label>
+              <div class="row" style="justify-content: flex-end;">
+                <button id="btn-edit-cancel" type="button">Cancel</button>
+                <button id="btn-edit-save" type="button" class="btn-primary">Save Stage</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Filters & Role Filter Banner -->
+          <div class="stack-sm">
+            <div id="stage-owner-filters" class="row"></div>
+            <div id="role-filter-banner" class="subcard between hidden" style="background: var(--primary-bg); padding: 8px 12px;">
+              <span class="small">Filtered to studio hat: <strong id="role-filter-label"></strong></span>
+              <button id="btn-clear-role" type="button" class="btn-sm">Clear Filter</button>
+            </div>
+          </div>
+
+          <!-- Task List -->
+          <div id="stage-task-list" class="stack-sm"></div>
+
+          <!-- Add Stage Task -->
+          <form id="form-add-stage-task" class="row" style="padding-top: 10px; border-top: 2px dashed var(--dot);">
+            <input id="new-stage-task-text" type="text" required placeholder="Add task to this stage..." style="flex: 1; min-width: 180px;" />
+            <select id="new-stage-task-role" style="width: 230px;"></select>
+            <button type="submit" class="btn-primary">+ Add Task</button>
+          </form>
+        </div>
+
+        <!-- Right: Studio Roster & Next Phase -->
+        <aside class="stack">
+          <div id="aside-review-card" class="card stack-sm hidden" style="background: var(--warning-bg);">
+            <div class="between">
+              <h3 class="title-md">&#x1F514; Awaiting Your Sign-Off</h3>
+              <button id="aside-open-review" type="button" class="btn-sm">Open Queue</button>
+            </div>
+            <p id="aside-review-text" class="small" style="margin: 0;"></p>
+          </div>
+
+          <div class="card stack">
+            <div class="between">
+              <h3 class="title-md">Phase Workload Split</h3>
+              <span id="split-counts" class="small muted tabular" style="font-weight: 700;"></span>
+            </div>
+            <div id="split-bar" class="progress-track" style="height: 12px; display: flex;"></div>
+            <div id="split-cards" class="grid-3"></div>
+          </div>
+
+          <div class="card stack">
+            <div class="between">
+              <div>
+                <h3 class="title-md">Who Needs to Work Now</h3>
+                <div class="small muted">Click a studio hat to filter stage tasks.</div>
+              </div>
+              <span id="active-hats-count" class="badge tabular"></span>
+            </div>
+            <div id="active-hats-list" class="stack-sm"></div>
+          </div>
+
+          <div id="next-phase-card" class="card stack"></div>
+
+          <details class="card">
+            <summary class="between" style="cursor: pointer; list-style: none;">
+              <span class="title-md">Standby Studio Hats</span>
+              <span id="standby-hats-count" class="badge tabular"></span>
+            </summary>
+            <div id="standby-hats-list" class="row" style="margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--dot);"></div>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: Realtime Todos & Review Queue -->
+    <section id="tab-todos" class="stack hidden">
+      <div class="card stack" style="background: var(--warning-bg);">
+        <div class="between">
+          <div>
+            <h2 class="title-md">&#x1F514; Awaiting Your Sign-Off Queue</h2>
+            <div class="small">Items Gemini marked Ready for Review across stages, todos, bugs, and launch checklist.</div>
+          </div>
+          <span id="review-queue-count" class="badge tabular" style="background: var(--card);">0</span>
+        </div>
+        <div id="review-queue-list" class="stack-sm"></div>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2 class="title-md">Realtime Todo List ("Right Now")</h2>
+            <div class="small muted">Live two-way action queue synced with studio/game-tracker.json.</div>
+          </div>
+          <div id="todo-filters" class="row"></div>
+        </div>
+
+        <form id="form-add-todo" class="row">
+          <input id="todo-text" type="text" required placeholder="Add a realtime todo..." style="flex: 1; min-width: 200px;" />
+          <select id="todo-role" style="width: 210px;"></select>
+          <select id="todo-stage" style="width: 170px;"></select>
+          <select id="todo-priority" style="width: 110px;">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Add Todo</button>
+        </form>
+
+        <div id="todo-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Builds, Art & Links -->
+    <section id="tab-art" class="stack hidden">
+      <div class="grid-2">
+        <!-- Latest Build & Test Launcher -->
+        <div class="card stack">
+          <div class="between">
+            <h2 class="title-md">&#x1F527; Latest Build &amp; Test Launcher</h2>
+            <div class="row">
+              <button id="art-open-builds" type="button" class="btn-sm">Open Folder</button>
+              <button id="art-launch-build" type="button" class="btn-primary btn-sm">Run Test (.exe / .bat)</button>
+              <button id="btn-archive-build" type="button" class="btn-success btn-sm">Archive to History</button>
+            </div>
+          </div>
+          <div class="grid-2" style="gap: 10px;">
+            <label class="field">
+              <span class="field-label">Build Version</span>
+              <input id="build-version" type="text" placeholder="v0.1.0-dev" />
+            </label>
+            <label class="field">
+              <span class="field-label">Build Folder Path (relative to project root)</span>
+              <input id="build-path" type="text" placeholder="builds" />
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">Test Executable / Script (.exe or .bat, relative to project root)</span>
+            <input id="build-target" type="text" placeholder="builds/test-game.bat or builds/MyGame.exe" />
+          </label>
+          <label class="field">
+            <span class="field-label">WebGL / Browser Build URL (optional)</span>
+            <input id="build-url" type="text" placeholder="http://127.0.0.1:8080" />
+          </label>
+          <label class="field">
+            <span class="field-label">Build Notes</span>
+            <textarea id="build-notes" rows="2"></textarea>
+          </label>
+        </div>
+
+        <!-- Project Folder & Quick Paths -->
+        <div class="card stack">
+          <h2 class="title-md">&#x1F4C1; Project Folder &amp; Quick Paths</h2>
+          <div class="subcard stack-sm">
+            <span class="small muted" style="font-weight: 700;">Active Studio Root</span>
+            <code id="project-root-display" class="small" style="word-break: break-all;"></code>
+          </div>
+          <label class="field">
+            <span class="field-label">Optional Override Project Folder (absolute path for Project Folder button)</span>
+            <input id="custom-project-folder" type="text" placeholder="Leave blank to open current studio project root" />
+          </label>
+          <div class="row">
+            <button id="path-open-root" type="button">Open Root Folder</button>
+            <button id="path-open-art" type="button">Open art/references</button>
+            <button id="path-open-builds" type="button">Open builds</button>
+            <button id="path-open-qa" type="button">Open qa/screenshots</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-Discovered Builds & Build History -->
+      <div class="grid-2">
+        <div class="card stack">
+          <div class="between">
+            <div>
+              <h2 class="title-md">&#x1F4BF; Discovered Test Builds (builds/)</h2>
+              <div class="small muted">Auto-discovered .exe, .bat, .cmd, and .html targets ready to run or set as latest.</div>
+            </div>
+            <button id="btn-refresh-builds" type="button" class="btn-sm">Refresh Builds</button>
+          </div>
+          <div id="discovered-builds-list" class="stack-sm"></div>
+        </div>
+
+        <div class="card stack">
+          <div>
+            <h2 class="title-md">&#x1F4DC; Build Version History</h2>
+            <div class="small muted">Saved snapshots with direct folder and test launcher links.</div>
+          </div>
+          <div id="build-history-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- Local Art Gallery -->
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2 class="title-md">&#x1F5BC;&#xFE0F; Local Art References Gallery (art/references)</h2>
+            <div class="small muted">Auto-discovered PNG, JPG, WebP, GIF, and SVG files in your project. Click any image to zoom.</div>
+          </div>
+          <div class="row">
+            <button id="btn-refresh-art" type="button">Refresh Gallery</button>
+            <button id="btn-open-art-dir" type="button">Open Folder</button>
+          </div>
+        </div>
+        <div id="local-art-gallery" class="grid-art"></div>
+      </div>
+
+      <!-- Web & Custom Art References -->
+      <div class="card stack">
+        <h2 class="title-md">&#x1F517; Art Reference Links &amp; Moodboards</h2>
+        <form id="form-add-art-link" class="grid-4" style="align-items: end;">
+          <label class="field">
+            <span class="field-label">Label</span>
+            <input id="art-link-label" type="text" required placeholder="Character Style Sheet" />
+          </label>
+          <label class="field">
+            <span class="field-label">URL or Project Path</span>
+            <input id="art-link-url" type="text" required placeholder="https://... or art/references/hero.png" />
+          </label>
+          <label class="field">
+            <span class="field-label">Category</span>
+            <input id="art-link-cat" type="text" value="Moodboard" />
+          </label>
+          <button type="submit" class="btn-primary">+ Add Reference</button>
+        </form>
+        <div id="art-links-list" class="stack-sm"></div>
+      </div>
+
+      <!-- Studio Documents Manager -->
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2 class="title-md">&#x1F4D6; Studio Documents (Game Bible &amp; Key Specs)</h2>
+            <div class="small muted">Edit in-dashboard or open in an external editor. Changes are diffed automatically into the AI Change Inbox.</div>
+          </div>
+          <button id="btn-docs-open-folder" type="button" class="btn-sm">&#x1F4C2; Open docs/</button>
+        </div>
+        <form id="form-add-doc" class="grid-4" style="align-items: end;">
+          <label class="field">
+            <span class="field-label">Document Label</span>
+            <input id="new-doc-label" type="text" required placeholder="Boss Design Spec" />
+          </label>
+          <label class="field">
+            <span class="field-label">Filename (inside docs/)</span>
+            <input id="new-doc-file" type="text" required placeholder="boss-design.md" />
+          </label>
+          <label class="field">
+            <span class="field-label">Category &amp; Icon</span>
+            <div class="row" style="flex-wrap: nowrap;">
+              <input id="new-doc-cat" type="text" value="Design" />
+              <input id="new-doc-icon" type="text" value="📝" style="width: 58px; text-align: center;" />
+            </div>
+          </label>
+          <button type="submit" class="btn-primary">+ Create &amp; Pin Doc</button>
+        </form>
+        <div id="studio-docs-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Playtest & Bugs -->
+    <section id="tab-qa" class="grid-2 hidden">
+      <!-- Playtest & Game Feel Journal -->
+      <div class="card stack">
+        <h2 class="title-md">&#x1F3AE; Playtest &amp; "Game Feel" Journal</h2>
+        <form id="form-add-playtest" class="subcard stack">
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Date</span>
+              <input id="pt-date" type="date" required />
+            </label>
+            <label class="field">
+              <span class="field-label">Build #</span>
+              <input id="pt-build" type="text" required placeholder="v0.1.0-dev" />
+            </label>
+            <label class="field">
+              <span class="field-label">Feel Rating (1-5)</span>
+              <select id="pt-rating">
+                <option value="5">5 - Crisp &amp; Juicy</option>
+                <option value="4" selected>4 - Good</option>
+                <option value="3">3 - Okay</option>
+                <option value="2">2 - Sluggish / Rough</option>
+                <option value="1">1 - Broken</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">What Felt Great</span>
+            <input id="pt-great" type="text" required placeholder="Movement snap, camera follow..." />
+          </label>
+          <label class="field">
+            <span class="field-label">What Felt Off</span>
+            <input id="pt-off" type="text" required placeholder="Jump buffer felt tight..." />
+          </label>
+          <div class="row">
+            <input id="pt-tweak" type="text" placeholder="Next tweak to test..." style="flex: 1; min-width: 160px;" />
+            <button type="submit" class="btn-primary">+ Log Playtest</button>
+          </div>
+        </form>
+        <div id="playtest-list" class="stack-sm"></div>
+      </div>
+
+      <!-- Bug & Agent-QA Tracker -->
+      <div class="card stack">
+        <div class="between">
+          <h2 class="title-md">&#x1F41B; Bug &amp; Agent-QA Tracker</h2>
+          <div id="bug-filters" class="row"></div>
+        </div>
+
+        <form id="form-add-bug" class="subcard stack">
+          <label class="field">
+            <span class="field-label">Issue Title</span>
+            <input id="bug-title" type="text" required placeholder="Softlock when restarting after boss wave" />
+          </label>
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Severity</span>
+              <select id="bug-severity">
+                <option value="blocker">Blocker</option>
+                <option value="major" selected>Major</option>
+                <option value="polish">Polish</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Source</span>
+              <select id="bug-source">
+                <option value="human">Human Playtest</option>
+                <option value="agent_qa">Agent QA (Stage 7)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Screenshot Path (optional)</span>
+              <input id="bug-screenshot" type="text" placeholder="qa/screenshots/bug.png" />
+            </label>
+          </div>
+          <div class="row">
+            <input id="bug-repro" type="text" placeholder="Repro steps..." style="flex: 1; min-width: 160px;" />
+            <button type="submit" class="btn-primary">+ Log Bug</button>
+          </div>
+        </form>
+
+        <div id="bug-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Decisions & Scope -->
+    <section id="tab-decisions" class="card stack hidden">
+      <div class="between">
+        <div>
+          <h2 class="title-md">&#x1F9ED; Decisions &amp; Scope-Cut Log</h2>
+          <div class="small muted">Keep your solo scope protected by recording what you locked and what you intentionally cut.</div>
+        </div>
+        <div id="decision-filters" class="row"></div>
+      </div>
+
+      <form id="form-add-decision" class="subcard stack">
+        <div class="grid-3">
+          <label class="field">
+            <span class="field-label">Type</span>
+            <select id="dec-type">
+              <option value="decision">Design Decision</option>
+              <option value="scope_cut">Scope Cut</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Date</span>
+            <input id="dec-date" type="date" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Title</span>
+            <input id="dec-title" type="text" required placeholder="Cut skill tree; use 12 clean relics instead" />
+          </label>
+        </div>
+        <div class="grid-2" style="gap: 10px;">
+          <label class="field">
+            <span class="field-label">Rationale (Why)</span>
+            <input id="dec-rationale" type="text" required placeholder="Faster to balance in Stage 6 and clearer for players." />
+          </label>
+          <label class="field">
+            <span class="field-label">Impact</span>
+            <input id="dec-impact" type="text" placeholder="Saves ~2 weeks of UI and balance work." />
+          </label>
+        </div>
+        <div class="row" style="justify-content: flex-end;">
+          <button type="submit" class="btn-primary">+ Log Entry</button>
+        </div>
+      </form>
+
+      <div id="decision-list" class="stack-sm"></div>
+    </section>
+
+    <!-- TAB 6: Launch & Budget -->
+    <section id="tab-launch" class="stack hidden">
+      <div class="card stack">
+        <h2 class="title-md">&#x1F4C8; Launch &amp; Live Telemetry KPIs (Stage 8)</h2>
+        <div class="grid-4">
+          <label class="field subcard">
+            <span class="field-label">Wishlists</span>
+            <input id="kpi-wishlists" type="number" min="0" />
+          </label>
+          <label class="field subcard">
+            <span class="field-label">Demo / Launch Players</span>
+            <input id="kpi-players" type="number" min="0" />
+          </label>
+          <label class="field subcard">
+            <span class="field-label">Avg Session (min)</span>
+            <input id="kpi-session" type="number" min="0" step="0.1" />
+          </label>
+          <label class="field subcard">
+            <span class="field-label">D1 Retention (%)</span>
+            <input id="kpi-retention" type="number" min="0" max="100" step="0.1" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card stack">
+          <h2 class="title-md">&#x1F680; Storefront, Legal &amp; Telemetry Checklist</h2>
+          <form id="form-add-launch-item" class="row">
+            <select id="lc-cat" style="width: 140px;">
+              <option value="Storefront">Storefront</option>
+              <option value="Legal &amp; Ratings">Legal &amp; Ratings</option>
+              <option value="Localization">Localization</option>
+              <option value="Telemetry">Telemetry</option>
+              <option value="Press">Press</option>
+            </select>
+            <input id="lc-text" type="text" required placeholder="Add launch readiness check..." style="flex: 1; min-width: 150px;" />
+            <button type="submit" class="btn-primary">+ Add</button>
+          </form>
+          <div id="launch-items-list" class="stack-sm"></div>
+        </div>
+
+        <div class="card stack">
+          <h2 class="title-md">&#x1F4E3; Creator &amp; Press Outreach</h2>
+          <form id="form-add-contact" class="subcard stack-sm">
+            <div class="grid-3">
+              <input id="ct-name" type="text" required placeholder="Creator / Outlet" />
+              <input id="ct-channel" type="text" required placeholder="YouTube / Twitch / Press" />
+              <select id="ct-status">
+                <option value="Planned">Planned</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Key Sent">Key Sent</option>
+                <option value="Covered">Covered</option>
+              </select>
+            </div>
+            <div class="row">
+              <input id="ct-notes" type="text" placeholder="Notes / contact handle..." style="flex: 1; min-width: 150px;" />
+              <button type="submit" class="btn-primary">+ Add Contact</button>
+            </div>
+          </form>
+          <div id="contacts-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2 class="title-md">&#x1F4B0; Solo Budget &amp; Spend Ledger</h2>
+            <div id="budget-summary-text" class="small muted tabular" style="font-weight: 700;"></div>
+          </div>
+          <label class="row small">
+            <span class="muted" style="font-weight: 700;">Budget Ceiling ($):</span>
+            <input id="budget-ceiling" type="number" min="0" step="10" style="width: 100px;" />
+          </label>
+        </div>
+
+        <div class="progress-track" style="height: 12px;">
+          <div id="budget-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <form id="form-add-budget" class="grid-4" style="align-items: end;">
+          <label class="field">
+            <span class="field-label">Category</span>
+            <select id="bud-cat">
+              <option value="Store Fees">Store Fees</option>
+              <option value="Asset Packs">Asset Packs</option>
+              <option value="Contractors">Contractors</option>
+              <option value="AI Credits">AI Credits</option>
+              <option value="Tools / Hosting">Tools / Hosting</option>
+              <option value="Marketing">Marketing</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Description</span>
+            <input id="bud-desc" type="text" required placeholder="Steam Direct fee / sound pack..." />
+          </label>
+          <label class="field">
+            <span class="field-label">Amount ($) &amp; Status</span>
+            <div class="row" style="flex-wrap: nowrap;">
+              <input id="bud-amount" type="number" min="0" step="0.01" required placeholder="25" />
+              <select id="bud-status" style="width: 110px;">
+                <option value="spent">Spent</option>
+                <option value="planned">Planned</option>
+              </select>
+            </div>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Expense</button>
+        </form>
+
+        <div id="budget-list" class="stack-sm"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Cozy Markdown Document Editor Modal -->
+  <div id="doc-editor-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="doc-editor-title">
+    <div class="modal-card">
+      <div class="between" style="padding: 14px 16px; border-bottom: 2px solid var(--ink); background: var(--berry-bg);">
+        <div class="row" style="min-width: 0;">
+          <span id="doc-editor-icon" style="font-size: 20px;">&#x1F4D6;</span>
+          <div>
+            <div class="row">
+              <h2 id="doc-editor-title" class="title-md">Game Bible</h2>
+              <span id="doc-editor-path" class="badge" style="background: var(--card);">docs/game-bible.md</span>
+              <span id="doc-editor-sync-badge" class="badge badge-ai">AI Synced</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn-sm doc-mode-btn" data-mode="edit">Edit</button>
+          <button type="button" class="btn-sm doc-mode-btn" data-mode="split">Split</button>
+          <button type="button" class="btn-sm doc-mode-btn" data-mode="preview">Preview</button>
+          <button id="btn-doc-external" type="button" class="btn-sm">Open External</button>
+          <button id="btn-doc-save" type="button" class="btn-primary btn-sm">Save &amp; Notify AI (Ctrl+S)</button>
+          <button id="btn-doc-close" type="button" class="btn-sm">Close</button>
+        </div>
+      </div>
+
+      <div style="padding: 14px 16px; flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 10px;">
+        <div id="doc-editor-grid" class="doc-editor-grid is-split">
+          <textarea id="doc-editor-textarea" style="min-height: 360px; max-height: 58vh; resize: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5;"></textarea>
+          <div id="doc-editor-preview" class="md-preview"></div>
+        </div>
+      </div>
+
+      <div class="between" style="padding: 10px 16px; border-top: 2px solid var(--ink); background: var(--content);">
+        <span id="doc-editor-status" class="small muted" style="font-weight: 700;">Ready</span>
+        <div class="row">
+          <button id="btn-doc-copy-ping" type="button" class="btn-warning btn-sm hidden">&#x1F4CB; Copy AI Sync Ping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Change Inbox Modal -->
+  <div id="inbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inbox-modal-title">
+    <div class="modal-card" style="width: min(860px, 96vw);">
+      <div class="between" style="padding: 14px 16px; border-bottom: 2px solid var(--ink); background: var(--warning-bg);">
+        <div>
+          <h2 id="inbox-modal-title" class="title-md">&#x1F916; AI Document Change Inbox</h2>
+          <div class="small">Tracks every edit to your Game Bible &amp; docs since Gemini's last sync.</div>
+        </div>
+        <div class="row">
+          <button id="btn-inbox-copy-ping" type="button" class="btn-primary btn-sm">&#x1F4CB; Copy AI Sync Ping</button>
+          <button id="btn-inbox-ack-all" type="button" class="btn-success btn-sm">Mark All Synced</button>
+          <button id="btn-inbox-close" type="button" class="btn-sm">Close</button>
+        </div>
+      </div>
+
+      <div id="inbox-modal-body" class="stack" style="padding: 16px; overflow-y: auto; max-height: 70vh;"></div>
+    </div>
+  </div>
+
+  <!-- How to Install & Connect Any AI Modal -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-card" style="width: min(860px, 96vw);">
+      <div class="between" style="padding: 14px 16px; border-bottom: 2px solid var(--ink); background: var(--primary-bg);">
+        <div>
+          <h2 id="install-modal-title" class="title-md">&#x1F4E6; Install Studio Workbench</h2>
+          <div class="small">Choose whether you're starting a brand-new game or attaching to an existing repo.</div>
+        </div>
+        <button id="btn-install-close" type="button" class="btn-sm">Close</button>
+      </div>
+
+      <!-- Mode Switcher Bar -->
+      <div class="row" style="padding: 12px 16px 0 16px;">
+        <button type="button" class="btn-sm install-mode-btn" data-install-mode="new">&#x2728; New Game Project</button>
+        <button type="button" class="btn-sm install-mode-btn" data-install-mode="existing">&#x1F4C2; Existing Game Project</button>
+      </div>
+
+      <div class="stack" style="padding: 14px 16px; overflow-y: auto; max-height: 66vh;">
+        <!-- MODE A: NEW GAME PROJECT -->
+        <div id="install-mode-new" class="stack">
+          <div class="subcard stack" style="background: var(--card);">
+            <div>
+              <div style="font-weight: 800;">1. Create a Brand-New Game Project Folder</div>
+              <div class="small muted">Scaffolds a fresh repo with all studio tools, starter <code>docs/</code>, <code>.gitignore</code>, Git init, and <code>AGENTS.md</code> / <code>CLAUDE.md</code> pointers automatically.</div>
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+              <label class="field">
+                <span class="field-label">Game Name</span>
+                <input id="new-proj-name" type="text" placeholder="Clockwork Harbor" />
+              </label>
+              <label class="field">
+                <span class="field-label">Parent Folder</span>
+                <div class="row" style="flex-wrap: nowrap;">
+                  <input id="new-proj-parent" type="text" placeholder="C:\Users\...\scratch" style="flex: 1; min-width: 120px;" />
+                  <button id="btn-pick-new-parent" type="button" class="btn-sm">Browse</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="small muted">
+              Will create: <code id="new-proj-preview"></code>
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+              <label class="field">
+                <span class="field-label">Genre</span>
+                <input id="new-proj-genre" type="text" value="Action / Puzzle" />
+              </label>
+              <label class="field">
+                <span class="field-label">Engine / Stack</span>
+                <input id="new-proj-engine" type="text" value="Godot / Unity" />
+              </label>
+            </div>
+
+            <div class="stack-sm" style="padding: 8px 10px; border-radius: 10px; background: var(--content); border: 1.5px solid var(--ink);">
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-new-git" type="checkbox" checked class="bouncy-cb" />
+                <span>Initialize Git repo + <code>.gitignore</code> automatically</span>
+              </label>
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-new-pointers" type="checkbox" checked class="bouncy-cb" />
+                <span>Create <code>AGENTS.md</code> &amp; <code>CLAUDE.md</code> pointers for any AI tool</span>
+              </label>
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-new-switch" type="checkbox" checked class="bouncy-cb" />
+                <span>Switch this running dashboard straight to the new project</span>
+              </label>
+            </div>
+
+            <div class="row">
+              <button id="btn-run-create-new" type="button" class="btn-success">&#x1F680; Create &amp; Launch New Game Project</button>
+            </div>
+          </div>
+
+          <div class="subcard stack-sm" style="background: var(--warning-bg);">
+            <div class="between">
+              <div style="font-weight: 800;">2. Kick Off Your AI in the New Folder</div>
+              <button id="btn-copy-new-prompt" type="button" class="btn-primary btn-sm">&#x1F4CB; Copy New-Project Prompt</button>
+            </div>
+            <pre id="onboard-prompt-new" class="diff-pre" style="max-height: none;">Read .agent/rules/studio-tracker.md, studio/game-tracker.json, and docs/game-bible.md. Help me flesh out Stage 1 (Concept &amp; Core Loop) and scaffold the initial project structure for my chosen engine—mark finished setup tasks as ready_for_review.</pre>
+          </div>
+        </div>
+
+        <!-- MODE B: EXISTING GAME PROJECT -->
+        <div id="install-mode-existing" class="stack hidden">
+          <div class="subcard stack" style="background: var(--card);">
+            <div>
+              <div style="font-weight: 800;">1. Pick Your Existing Game Folder &amp; Install (Non-Destructive)</div>
+              <div class="small muted">Copies <code>studio/</code> + <code>.agent/rules/studio-tracker.md</code>, protects existing <code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>docs/</code>, and updates <code>.gitignore</code> automatically.</div>
+            </div>
+
+            <div class="row">
+              <input id="install-target-folder" type="text" placeholder="C:\path\to\your-existing-game" style="flex: 1; min-width: 220px;" />
+              <button id="btn-pick-folder" type="button">&#x1F4C1; Browse Folder...</button>
+            </div>
+
+            <div id="install-siblings-wrap" class="stack-sm">
+              <span class="small muted" style="font-weight: 700;">Quick-Pick Existing Scratch Projects:</span>
+              <div id="install-sibling-chips" class="row"></div>
+            </div>
+
+            <div class="stack-sm" style="padding: 8px 10px; border-radius: 10px; background: var(--content); border: 1.5px solid var(--ink);">
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-starter-docs" type="checkbox" checked class="bouncy-cb" />
+                <span>Add missing starter docs (<code>docs/game-bible.md</code>, etc. &mdash; never overwrites existing docs)</span>
+              </label>
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-gitignore" type="checkbox" checked class="bouncy-cb" />
+                <span>Auto-configure <code>.gitignore</code> (ignores temporary save files automatically)</span>
+              </label>
+              <label class="row small" style="cursor: pointer;">
+                <input id="opt-switch-project" type="checkbox" checked class="bouncy-cb" />
+                <span>Switch this running dashboard straight to the installed project</span>
+              </label>
+            </div>
+
+            <div class="row">
+              <button id="btn-run-auto-install" type="button" class="btn-primary">&#x26A1; Install Into Existing Project</button>
+            </div>
+          </div>
+
+          <div class="subcard stack-sm" style="background: var(--warning-bg);">
+            <div class="between">
+              <div style="font-weight: 800;">2. Paste This Onboarding Prompt Into Any New AI Thread</div>
+              <button id="btn-copy-onboard-prompt" type="button" class="btn-primary btn-sm">&#x1F4CB; Copy Existing-Project Prompt</button>
+            </div>
+            <div class="small">Open your existing game folder in a new AI chat and paste this so the AI links your engine, builds, and existing docs without overwriting anything:</div>
+            <pre id="onboard-prompt-text" class="diff-pre" style="max-height: none;">Read .agent/rules/studio-tracker.md and inspect this repo. Safely integrate the Solo Game Studio tracker without overwriting existing files: (1) append the short pointer from studio/AGENT_POINTER_SNIPPET.md into any existing AGENTS.md, CLAUDE.md, or GEMINI.md (or create AGENTS.md only if none exists), (2) update studio/game-tracker.json (game, currentStageIndex, quickLinks.latestBuild, and quickLinks.documents) to match this project, engine, build .exe/.bat, and any existing docs, and (3) update or create docs/game-bible.md only if missing—leave current milestones accurate and mark completed items for my review.</pre>
+          </div>
+        </div>
+
+        <div id="install-result-box" class="subcard stack-sm hidden" style="background: var(--success-bg);"></div>
+
+        <!-- Step 3: Multi-LLM Compatibility -->
+        <div class="subcard stack-sm" style="background: var(--card);">
+          <div style="font-weight: 800;">3. Works With Any Coding LLM (Antigravity, Claude, DeepSeek, Cursor, Codex)</div>
+          <div class="grid-3">
+            <div class="subcard stack-sm" style="padding: 9px;">
+              <strong class="small">Antigravity / Gemini</strong>
+              <span class="small muted">Auto-discovers unique <code>.agent/rules/studio-tracker.md</code> alongside any existing project rules.</span>
+            </div>
+            <div class="subcard stack-sm" style="padding: 9px;">
+              <strong class="small">Claude Code</strong>
+              <span class="small muted">Reads <code>CLAUDE.md</code> (new projects) or the merged 3-line pointer in your existing <code>CLAUDE.md</code>.</span>
+            </div>
+            <div class="subcard stack-sm" style="padding: 9px;">
+              <strong class="small">DeepSeek / Cursor / Codex</strong>
+              <span class="small muted">Reads <code>AGENTS.md</code> (or start any chat with <code>Follow .agent/rules/studio-tracker.md</code>).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="between" style="padding: 12px 16px; border-top: 2px solid var(--ink); background: var(--content);">
+        <div class="row">
+          <span id="install-tracking-status" class="badge">Not Currently Tracking</span>
+          <span id="install-active-root" class="small muted" style="word-break: break-all;"></span>
+        </div>
+        <div class="row">
+          <button id="btn-back-to-template" type="button" class="btn-sm hidden">Back to Template</button>
+          <button id="btn-toggle-project-linked" type="button" class="btn-success btn-sm">Mark This Folder as Tracking</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="stack" style="align-items: center;">
+      <img id="lightbox-img" class="modal-img" alt="Art reference preview" />
+      <div class="row">
+        <span id="lightbox-caption" class="badge" style="background: var(--card);"></span>
+        <button id="lightbox-close" type="button" class="btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STUDIO_ROLES = [
+      { id: "founder-biz", title: "Studio Founder & Biz / Legal", dept: "Solo Founder", owner: "human" },
+      { id: "creative-art-dir", title: "Creative & Art Direction", dept: "Solo Founder", owner: "human" },
+      { id: "lead-playtester", title: "Lead Playtester & Game Feel", dept: "Solo Founder", owner: "human" },
+      { id: "gameplay-coder", title: "Gameplay & Core Systems Coder", dept: "Code & Tech", owner: "ai" },
+      { id: "ui-input-prog", title: "UI & Input Programmer", dept: "Code & Tech", owner: "ai" },
+      { id: "shaders-tools-ops", title: "Shaders, Tools & Build Ops", dept: "Code & Tech", owner: "ai" },
+      { id: "backend-auto-qa", title: "Backend, Cloud & Auto-QA", dept: "Code & Tech", owner: "ai" },
+      { id: "systems-balance", title: "Systems & Balance Modeler", dept: "Design & Story", owner: "ai" },
+      { id: "level-encounter", title: "Level & Encounter Design", dept: "Design & Story", owner: "together" },
+      { id: "combat-proto", title: "Combat & Mechanics Prototyping", dept: "Design & Story", owner: "together" },
+      { id: "narrative-dialogue", title: "Narrative & Dialogue", dept: "Design & Story", owner: "together" },
+      { id: "concept-visdev", title: "Concept & Visual Dev", dept: "Art & Audio", owner: "together" },
+      { id: "assets-3d-vfx", title: "2D/3D Assets, Textures & VFX", dept: "Art & Audio", owner: "together" },
+      { id: "ui-ux-design", title: "UI / UX Design", dept: "Art & Audio", owner: "together" },
+      { id: "audio-music", title: "Audio, Music & Integration", dept: "Art & Audio", owner: "together" },
+      { id: "producer-scope", title: "Producer & Scope Planning", dept: "Production & Launch", owner: "together" },
+      { id: "manual-qa", title: "Manual QA & Bug Hunting", dept: "Production & Launch", owner: "together" },
+      { id: "marketing-store", title: "Marketing, Trailers & Storefront", dept: "Production & Launch", owner: "together" },
+      { id: "community-partners", title: "Community & Partnerships", dept: "Production & Launch", owner: "human" }
+    ];
+
+    const OWNER_META = {
+      human: { label: "You Do (Human)", shortLabel: "You Do", badgeClass: "badge-human", dotClass: "dot-human", colorVar: "var(--primary)" },
+      ai: { label: "I Do (AI)", shortLabel: "AI Does", badgeClass: "badge-ai", dotClass: "dot-ai", colorVar: "var(--success)" },
+      together: { label: "We Do Together", shortLabel: "Together", badgeClass: "badge-together", dotClass: "dot-together", colorVar: "var(--warning)" }
+    };
+
+    const STAGE_NUMERALS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+    const STAGE_ICONS = ["💡", "✨", "🎨", "🏆", "🎮", "⚙️", "🤖", "🚀"];
+
+    let state = null;
+    let serverMeta = { projectRoot: "", mtimeMs: 0 };
+    let lastSelfWriteMtime = 0;
+    let activeTab = "pipeline";
+    let viewingStageIndex = 0;
+    let stageOwnerFilter = "all";
+    let stageRoleFilter = null;
+    let isEditingStage = false;
+    let todoFilter = "all";
+    let bugFilter = "all";
+    let decisionFilter = "all";
+    let artFiles = [];
+    let buildDiscovery = { entries: [], folders: [] };
+    let inboxState = { entries: [] };
+    let inboxUnreadCount = 0;
+    let activeDoc = null;
+    let docDirty = false;
+    let docViewMode = "split";
+    let saveTimer = null;
+    let toastTimer = null;
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getRole(roleId) {
+      return STUDIO_ROLES.find(r => r.id === roleId) || STUDIO_ROLES[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    // Cozy Web Audio SFX
+    function getAudioCtx() {
+      if (!sfxEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "triangle", gainPeak = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playPop() { playTone(540, 0.08, "sine", 0.07); }
+    function playSwitch() { playTone(380, 0.05, "triangle", 0.045); }
+    function playChime() {
+      playTone(523.25, 0.14, "triangle", 0.08, 0.00);
+      playTone(659.25, 0.14, "triangle", 0.08, 0.07);
+      playTone(783.99, 0.22, "triangle", 0.09, 0.14);
+    }
+
+    // Pixel Confetti Burst
+    const confettiParticles = [];
+    let confettiAnimId = null;
+
+    function burstConfetti(originEl) {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let cx = window.innerWidth / 2;
+      let cy = window.innerHeight / 3;
+      if (originEl && originEl.getBoundingClientRect) {
+        const r = originEl.getBoundingClientRect();
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
+      }
+
+      const colors = ["#2563EB", "#059669", "#F59E0B", "#E11D48", "#7C3AED", "#FEF08A"];
+      for (let i = 0; i < 28; i++) {
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.4;
+        const speed = 3 + Math.random() * 6;
+        confettiParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 6 + Math.floor(Math.random() * 5),
+          color: colors[i % colors.length],
+          life: 1
+        });
+      }
+
+      if (!confettiAnimId) {
+        const ctx = canvas.getContext("2d");
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = confettiParticles.length - 1; i >= 0; i--) {
+            const p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.24;
+            p.life -= 0.022;
+            if (p.life <= 0) {
+              confettiParticles.splice(i, 1);
+              continue;
+            }
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+            ctx.strokeStyle = "#26211D";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(p.x, p.y, p.size, p.size);
+          }
+          ctx.globalAlpha = 1;
+          if (confettiParticles.length > 0) {
+            confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            confettiAnimId = null;
+          }
+        }
+        confettiAnimId = requestAnimationFrame(tick);
+      }
+    }
+
+    // Vibe & SFX Preferences
+    function initPreferences() {
+      const savedVibe = localStorage.getItem("solo_studio_vibe") || "cream";
+      setVibe(savedVibe, false);
+      const savedSfx = localStorage.getItem("solo_studio_sfx");
+      sfxEnabled = savedSfx === null ? true : savedSfx === "true";
+      updateSfxBtn();
+    }
+
+    function setVibe(vibe, play = true) {
+      const valid = ["cream", "mint", "peach"].includes(vibe) ? vibe : "cream";
+      document.documentElement.setAttribute("data-vibe", valid);
+      localStorage.setItem("solo_studio_vibe", valid);
+      document.querySelectorAll(".vibe-pill").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.vibe === valid));
+      });
+      if (play) playSwitch();
+    }
+
+    function updateSfxBtn() {
+      document.getElementById("btn-sfx").textContent = sfxEnabled ? "SFX: On" : "SFX: Off";
+    }
+
+    document.querySelectorAll(".vibe-pill").forEach(btn => {
+      btn.addEventListener("click", () => setVibe(btn.dataset.vibe, true));
+    });
+
+    document.getElementById("btn-sfx").addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      localStorage.setItem("solo_studio_sfx", String(sfxEnabled));
+      updateSfxBtn();
+      if (sfxEnabled) playPop();
+    });
+
+    // API & SSE Sync
+    async function fetchState(initial = false) {
+      const res = await fetch("/api/state");
+      if (!res.ok) throw new Error("Failed to load studio state");
+      const data = await res.json();
+      state = data.state;
+      serverMeta = data.meta || {};
+      if (initial) {
+        viewingStageIndex = state.game?.currentStageIndex || 0;
+      }
+      renderAll();
+    }
+
+    async function persistStateNow() {
+      if (!state) return;
+      try {
+        const res = await fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          lastSelfWriteMtime = data.mtimeMs || 0;
+          state.updatedAt = data.updatedAt;
+          updateSyncTimestamp();
+        } else {
+          showToast(data.error || "Save failed");
+        }
+      } catch (err) {
+        showToast("Error saving state: " + err.message);
+      }
+    }
+
+    function scheduleSave(immediate = false) {
+      clearTimeout(saveTimer);
+      if (immediate) {
+        persistStateNow();
+      } else {
+        saveTimer = setTimeout(persistStateNow, 300);
+      }
+    }
+
+    function updateSyncTimestamp() {
+      const el = document.getElementById("sync-time");
+      if (!state?.updatedAt) {
+        el.textContent = "";
+        return;
+      }
+      const d = new Date(state.updatedAt);
+      el.textContent = isNaN(d.getTime()) ? "" : `Synced ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+    }
+
+    function connectSSE() {
+      const pillDot = document.getElementById("live-dot");
+      const pillText = document.getElementById("live-text");
+      const es = new EventSource("/api/events");
+
+      es.addEventListener("connected", () => {
+        pillDot.style.background = "var(--success)";
+        pillText.textContent = "Live Sync";
+      });
+
+      es.addEventListener("update", async (ev) => {
+        try {
+          const payload = JSON.parse(ev.data || "{}");
+          if (payload.reason !== "project-switched" && payload.mtimeMs && Math.abs(payload.mtimeMs - lastSelfWriteMtime) < 2) {
+            return;
+          }
+          const isSwitch = payload.reason === "project-switched";
+          await fetchState(isSwitch);
+          if (isSwitch) populateStaticSelects();
+          await fetchInbox();
+          await fetchArtFiles();
+          await fetchBuildTargets();
+          if (isSwitch) {
+            showToast(`Switched workbench to ${state.game?.title || "project"}`);
+          } else {
+            showToast(payload.reason && payload.reason.startsWith("inbox") ? "AI Document Inbox updated" : "Updated live from studio/game-tracker.json");
+          }
+        } catch {
+          // Ignore transient fetch errors
+        }
+      });
+
+      es.onerror = () => {
+        pillDot.style.background = "var(--warning)";
+        pillText.textContent = "Reconnecting...";
+      };
+    }
+
+    async function fetchArtFiles() {
+      try {
+        const res = await fetch("/api/list-art");
+        const data = await res.json();
+        artFiles = data.files || [];
+        renderArtGallery();
+      } catch {
+        artFiles = [];
+      }
+    }
+
+    async function fetchBuildTargets() {
+      try {
+        const res = await fetch("/api/list-builds");
+        buildDiscovery = await res.json();
+        renderDiscoveredBuilds();
+      } catch {
+        buildDiscovery = { entries: [], folders: [] };
+      }
+    }
+
+    async function fetchInbox() {
+      try {
+        const res = await fetch("/api/inbox");
+        const data = await res.json();
+        if (data.ok) {
+          inboxState = data.inbox || { entries: [] };
+          inboxUnreadCount = data.unreadCount || 0;
+          renderInboxBadge();
+          renderHeaderDocs();
+          renderStudioDocsManager();
+          if (!document.getElementById("inbox-modal").classList.contains("hidden")) {
+            renderInboxModal();
+          }
+          if (activeDoc) {
+            updateDocEditorSyncBadge();
+          }
+        }
+      } catch {
+        // Ignore transient errors
+      }
+    }
+
+    function getUnreadEntryForDoc(relPath) {
+      return (inboxState.entries || []).find(e => e.relPath === relPath && !e.acknowledgedByAI) || null;
+    }
+
+    function renderInboxBadge() {
+      const btn = document.getElementById("btn-ai-inbox");
+      if (!btn) return;
+      if (inboxUnreadCount > 0) {
+        btn.className = "btn-warning btn-sm";
+        btn.innerHTML = `&#x1F7E1; AI Unread Edits (${inboxUnreadCount})`;
+      } else {
+        btn.className = "btn-success btn-sm";
+        btn.innerHTML = `&#x1F7E2; AI Synced`;
+      }
+    }
+
+    function renderHeaderDocs() {
+      const strip = document.getElementById("header-docs-strip");
+      if (!strip || !state) return;
+      const docs = (state.quickLinks?.documents || []).filter(d => d.pinned !== false);
+      strip.innerHTML = `<span class="small" style="font-weight: 800;">&#x1F4DA; Key Docs:</span>`;
+      docs.forEach(doc => {
+        const unread = getUnreadEntryForDoc(doc.relPath);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = unread ? "btn-warning btn-sm" : "btn-sm";
+        btn.title = `${doc.relPath}${unread ? " (Unread edits for AI)" : ""}`;
+        btn.innerHTML = `
+          <span>${escapeHtml(doc.icon || "📄")} ${escapeHtml(doc.label)}</span>
+          ${unread ? `<span class="dot" style="background: var(--warning); width: 8px; height: 8px;"></span>` : ""}
+        `;
+        btn.addEventListener("click", () => openDocEditor(doc));
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderMarkdownSafe(mdText) {
+      const lines = escapeHtml(mdText || "").replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inList = false;
+
+      const formatInline = (s) => s
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      for (const rawLine of lines) {
+        const line = rawLine;
+        if (/^\s*---+\s*$/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += "<hr />";
+        } else if (/^###\s+/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${formatInline(line.replace(/^###\s+/, ""))}</h3>`;
+        } else if (/^##\s+/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h2>${formatInline(line.replace(/^##\s+/, ""))}</h2>`;
+        } else if (/^#\s+/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h1>${formatInline(line.replace(/^#\s+/, ""))}</h1>`;
+        } else if (/^&gt;\s?/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<blockquote>${formatInline(line.replace(/^&gt;\s?/, ""))}</blockquote>`;
+        } else if (/^\s*[-*]\s+\[( |x|X)\]\s+/.test(line)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          const checked = /^\s*[-*]\s+\[(x|X)\]/.test(line);
+          const body = line.replace(/^\s*[-*]\s+\[( |x|X)\]\s+/, "");
+          html += `<li>${checked ? "☑" : "☐"} ${formatInline(body)}</li>`;
+        } else if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          const body = line.replace(/^\s*(?:[-*]|\d+\.)\s+/, "");
+          html += `<li>${formatInline(body)}</li>`;
+        } else if (line.trim() === "") {
+          if (inList) { html += "</ul>"; inList = false; }
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return html || `<p class="muted">Empty document.</p>`;
+    }
+
+    function applyDocViewMode() {
+      const grid = document.getElementById("doc-editor-grid");
+      const ta = document.getElementById("doc-editor-textarea");
+      const pv = document.getElementById("doc-editor-preview");
+      grid.classList.toggle("is-split", docViewMode === "split");
+      ta.classList.toggle("hidden", docViewMode === "preview");
+      pv.classList.toggle("hidden", docViewMode === "edit");
+      document.querySelectorAll(".doc-mode-btn").forEach(b => {
+        b.className = b.dataset.mode === docViewMode ? "btn-primary btn-sm doc-mode-btn" : "btn-sm doc-mode-btn";
+      });
+      if (docViewMode !== "edit") {
+        pv.innerHTML = renderMarkdownSafe(ta.value);
+      }
+    }
+
+    function updateDocEditorSyncBadge() {
+      if (!activeDoc) return;
+      const unread = getUnreadEntryForDoc(activeDoc.relPath);
+      const badge = document.getElementById("doc-editor-sync-badge");
+      const pingBtn = document.getElementById("btn-doc-copy-ping");
+      if (unread) {
+        badge.className = "badge badge-together";
+        badge.textContent = `🟡 Unread by AI (+${unread.addedLines}/-${unread.removedLines})`;
+        pingBtn.classList.remove("hidden");
+      } else {
+        badge.className = "badge badge-ai";
+        badge.textContent = "🟢 AI Synced";
+        pingBtn.classList.add("hidden");
+      }
+    }
+
+    async function openDocEditor(doc) {
+      playPop();
+      try {
+        const res = await fetch(`/api/doc?path=${encodeURIComponent(doc.relPath)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Could not open document");
+          return;
+        }
+        activeDoc = doc;
+        docDirty = false;
+        document.getElementById("doc-editor-icon").textContent = doc.icon || "📄";
+        document.getElementById("doc-editor-title").textContent = doc.label;
+        document.getElementById("doc-editor-path").textContent = doc.relPath;
+        document.getElementById("doc-editor-textarea").value = data.content || "";
+        document.getElementById("doc-editor-status").textContent = "Loaded from disk";
+        updateDocEditorSyncBadge();
+        applyDocViewMode();
+        document.getElementById("doc-editor-modal").classList.remove("hidden");
+      } catch (err) {
+        showToast("Error opening doc: " + err.message);
+      }
+    }
+
+    async function saveActiveDoc() {
+      if (!activeDoc) return;
+      const content = document.getElementById("doc-editor-textarea").value;
+      document.getElementById("doc-editor-status").textContent = "Saving...";
+      try {
+        const res = await fetch("/api/doc", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: activeDoc.relPath, content })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          document.getElementById("doc-editor-status").textContent = "Save failed";
+          showToast(data.error || "Save failed");
+          return;
+        }
+        docDirty = false;
+        inboxState = data.inbox || inboxState;
+        inboxUnreadCount = data.unreadCount ?? inboxUnreadCount;
+        playChime();
+        renderInboxBadge();
+        renderHeaderDocs();
+        renderStudioDocsManager();
+        updateDocEditorSyncBadge();
+        document.getElementById("doc-editor-status").textContent = data.changed
+          ? "Saved & logged to AI Change Inbox!"
+          : "Saved (matches last AI-synced snapshot)";
+        showToast(data.changed ? `Saved ${activeDoc.label} & queued AI diff` : `Saved ${activeDoc.label}`);
+      } catch (err) {
+        document.getElementById("doc-editor-status").textContent = "Save error";
+        showToast("Error saving doc: " + err.message);
+      }
+    }
+
+    async function openDocExternal(relPath) {
+      playPop();
+      try {
+        const res = await fetch("/api/open-doc-external", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: relPath })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Could not open external editor");
+          return;
+        }
+        showToast(`Opened ${relPath} in external editor (external saves auto-sync!)`);
+      } catch (err) {
+        showToast("Open external error: " + err.message);
+      }
+    }
+
+    function buildAiSyncPingText(onlyRelPath = null) {
+      const unread = (inboxState.entries || []).filter(e => !e.acknowledgedByAI && (!onlyRelPath || e.relPath === onlyRelPath));
+      if (unread.length === 0) {
+        return "Check studio/game-tracker.json and studio/ai-inbox.json for our current project status.";
+      }
+      const lines = unread.map(e => {
+        const secs = (e.changedHeadings || []).length ? ` [sections: ${e.changedHeadings.join(", ")}]` : "";
+        return `- ${e.relPath} (+${e.addedLines}/-${e.removedLines} lines)${secs}`;
+      });
+      return `Please check studio/ai-inbox.json — I updated these studio docs:\n${lines.join("\n")}\nReview the changes, tell me what impacts our current tasks/code, and mark the inbox entries acknowledged.`;
+    }
+
+    async function copyTextSafe(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    async function copyAiSyncPing(onlyRelPath = null) {
+      const text = buildAiSyncPingText(onlyRelPath);
+      const ok = await copyTextSafe(text);
+      if (ok) {
+        playChime();
+        showToast("Copied AI Sync Ping! Paste it in chat to notify Gemini.");
+      } else {
+        showToast("Could not access clipboard automatically.");
+      }
+    }
+
+    async function ackInbox(payload) {
+      playChime();
+      try {
+        const res = await fetch("/api/inbox/ack", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          inboxState = data.inbox || { entries: [] };
+          inboxUnreadCount = data.unreadCount || 0;
+          renderInboxBadge();
+          renderHeaderDocs();
+          renderStudioDocsManager();
+          renderInboxModal();
+          if (activeDoc) updateDocEditorSyncBadge();
+          showToast("Marked AI inbox synced");
+        }
+      } catch (err) {
+        showToast("Ack error: " + err.message);
+      }
+    }
+
+    function renderInboxModal() {
+      const body = document.getElementById("inbox-modal-body");
+      if (!body) return;
+      const entries = inboxState.entries || [];
+      const unread = entries.filter(e => !e.acknowledgedByAI);
+      const acked = entries.filter(e => e.acknowledgedByAI).slice(0, 6);
+
+      document.getElementById("btn-inbox-ack-all").classList.toggle("hidden", unread.length === 0);
+      document.getElementById("btn-inbox-copy-ping").classList.toggle("hidden", unread.length === 0);
+
+      body.innerHTML = "";
+      if (unread.length === 0) {
+        body.innerHTML = `
+          <div class="subcard" style="background: var(--success-bg);">
+            <strong>&#x1F7E2; All Studio Docs Synced!</strong>
+            <div class="small" style="margin-top: 4px;">No unread document edits waiting for Gemini. Edit any doc in <code>docs/</code> or via the Key Docs bar to queue a diff here.</div>
+          </div>
+        `;
+      } else {
+        unread.forEach(entry => {
+          const card = document.createElement("div");
+          card.className = "subcard stack-sm";
+          card.style.background = "var(--card)";
+          card.innerHTML = `
+            <div class="between">
+              <div class="row">
+                <span class="badge badge-together">&#x1F7E1; Unread</span>
+                <strong style="font-size: 13px;">${escapeHtml(entry.relPath)}</strong>
+                <span class="badge badge-ai">+${entry.addedLines}</span>
+                <span class="badge badge-error">-${entry.removedLines}</span>
+                <span class="badge">${escapeHtml(entry.source || "edit")}</span>
+              </div>
+              <div class="row">
+                <button type="button" class="btn-sm inb-open">Open Doc</button>
+                <button type="button" class="btn-success btn-sm inb-ack">Mark Synced</button>
+              </div>
+            </div>
+            ${(entry.changedHeadings || []).length ? `<div class="row small"><span class="muted">Sections:</span>${entry.changedHeadings.map(h => `<span class="badge">${escapeHtml(h)}</span>`).join("")}</div>` : ""}
+            ${entry.diffSnippet ? `<details open><summary class="small muted" style="cursor: pointer; font-weight: 700;">Diff Preview</summary><pre class="diff-pre">${escapeHtml(entry.diffSnippet)}</pre></details>` : ""}
+          `;
+          card.querySelector(".inb-open").addEventListener("click", () => {
+            document.getElementById("inbox-modal").classList.add("hidden");
+            const found = (state.quickLinks?.documents || []).find(d => d.relPath === entry.relPath);
+            openDocEditor(found || { label: entry.relPath.split("/").pop(), icon: "📄", relPath: entry.relPath });
+          });
+          card.querySelector(".inb-ack").addEventListener("click", () => ackInbox({ id: entry.id }));
+          body.appendChild(card);
+        });
+      }
+
+      if (acked.length > 0) {
+        const histWrap = document.createElement("details");
+        histWrap.innerHTML = `<summary class="small muted" style="cursor: pointer; font-weight: 700;">Recent AI-Synced History (${acked.length})</summary>`;
+        const list = document.createElement("div");
+        list.className = "stack-sm";
+        list.style.marginTop = "8px";
+        acked.forEach(entry => {
+          const r = document.createElement("div");
+          r.className = "subcard between";
+          r.innerHTML = `
+            <div class="row">
+              <span class="badge badge-ai">&#x1F7E2; Synced</span>
+              <strong class="small">${escapeHtml(entry.relPath)}</strong>
+              <span class="small muted">+${entry.addedLines}/-${entry.removedLines}</span>
+            </div>
+            <span class="small muted">${entry.acknowledgedAt ? escapeHtml(String(entry.acknowledgedAt).slice(0, 16).replace("T", " ")) : ""}</span>
+          `;
+          list.appendChild(r);
+        });
+        histWrap.appendChild(list);
+        body.appendChild(histWrap);
+      }
+    }
+
+    function openInboxModal() {
+      playPop();
+      renderInboxModal();
+      document.getElementById("inbox-modal").classList.remove("hidden");
+    }
+
+    async function openFolder(targetPath) {
+      playPop();
+      try {
+        const res = await fetch("/api/open-folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetPath })
+        });
+        const data = await res.json();
+        if (!data.ok) showToast(data.error || "Could not open folder");
+      } catch (err) {
+        showToast("Failed to open folder: " + err.message);
+      }
+    }
+
+    async function runTestTarget(targetPath) {
+      playPop();
+      try {
+        const res = await fetch("/api/run-test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetPath })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Could not launch test target");
+          return;
+        }
+        showToast("Running test: " + targetPath);
+      } catch (err) {
+        showToast("Run error: " + err.message);
+      }
+    }
+
+    async function launchBuild(mode = "auto") {
+      playPop();
+      try {
+        const res = await fetch("/api/launch-build", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Could not launch build");
+          return;
+        }
+        if (data.mode === "url") {
+          window.open(data.url, "_blank", "noopener");
+          showToast("Opening WebGL build: " + data.url);
+        } else if (data.mode === "folder") {
+          showToast("Opened folder: " + data.opened);
+        } else {
+          showToast("Running build: " + data.launched);
+        }
+      } catch (err) {
+        showToast("Launch error: " + err.message);
+      }
+    }
+
+    function setInputIfIdle(id, value) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) {
+        el.value = value ?? "";
+      }
+    }
+
+    function populateStaticSelects() {
+      const depts = [...new Set(STUDIO_ROLES.map(r => r.dept))];
+      const roleOptions = depts.map(dept => {
+        const opts = STUDIO_ROLES
+          .filter(r => r.dept === dept)
+          .map(r => `<option value="${r.id}">${escapeHtml(r.title)} (${OWNER_META[r.owner].shortLabel})</option>`)
+          .join("");
+        return `<optgroup label="${escapeHtml(dept)}">${opts}</optgroup>`;
+      }).join("");
+
+      document.getElementById("new-stage-task-role").innerHTML = roleOptions;
+      document.getElementById("todo-role").innerHTML = roleOptions;
+
+      const stageOpts = (state?.stages || []).map((s, i) =>
+        `<option value="${i}">${STAGE_NUMERALS[i]} ${escapeHtml(s.title)}</option>`
+      ).join("");
+      document.getElementById("todo-stage").innerHTML = stageOpts;
+      document.getElementById("todo-stage").value = String(state?.game?.currentStageIndex || 0);
+
+      document.getElementById("pt-date").value = todayISO();
+      document.getElementById("dec-date").value = todayISO();
+    }
+
+    function collectReviewItems() {
+      const items = [];
+      state.stages.forEach((st, sIdx) => {
+        if (st.milestoneStatus === "ready_for_review") {
+          items.push({
+            kind: "milestone",
+            stageIndex: sIdx,
+            title: `Milestone Ready: ${STAGE_NUMERALS[sIdx]} ${st.title}`,
+            sub: st.goal
+          });
+        }
+        st.tasks.forEach(t => {
+          if (t.status === "ready_for_review") {
+            const r = getRole(t.roleId);
+            items.push({
+              kind: "stage_task",
+              stageIndex: sIdx,
+              taskId: t.id,
+              title: t.text,
+              sub: `${STAGE_NUMERALS[sIdx]} ${st.title} • ${r.title}`
+            });
+          }
+        });
+      });
+      (state.todos || []).forEach(td => {
+        if (td.status === "ready_for_review") {
+          const r = getRole(td.roleId);
+          items.push({
+            kind: "todo",
+            todoId: td.id,
+            title: td.text,
+            sub: `Realtime Todo • ${r.title}`
+          });
+        }
+      });
+      (state.bugs || []).forEach(b => {
+        if (b.status === "ready_for_review") {
+          items.push({
+            kind: "bug",
+            bugId: b.id,
+            title: b.title,
+            sub: `Bug Fix (${b.severity}) • ${b.buildVersion || ""}`
+          });
+        }
+      });
+      (state.launchChecklist?.items || []).forEach(li => {
+        if (li.status === "ready_for_review") {
+          items.push({
+            kind: "launch_item",
+            itemId: li.id,
+            title: li.text,
+            sub: `Launch Checklist • ${li.category}`
+          });
+        }
+      });
+      return items;
+    }
+
+    function computeStudioXP() {
+      let stageDone = 0;
+      let milestonesAgreed = 0;
+      state.stages.forEach(s => {
+        stageDone += s.tasks.filter(t => t.status === "done").length;
+        if (s.milestoneStatus === "agreed") milestonesAgreed += 1;
+      });
+      const todosDone = (state.todos || []).filter(t => t.status === "done").length;
+      const bugsFixed = (state.bugs || []).filter(b => b.status === "fixed").length;
+      const playtests = (state.playtests || []).length;
+      const xp = stageDone * 25 + milestonesAgreed * 100 + todosDone * 10 + bugsFixed * 20 + playtests * 15;
+
+      const ranks = [
+        { min: 0, title: "Garage Spark" },
+        { min: 150, title: "Prototype Crafter" },
+        { min: 400, title: "Vertical Slice Pro" },
+        { min: 800, title: "Juice Alchemist" },
+        { min: 1300, title: "Ship Captain" }
+      ];
+      let level = 1;
+      let rankTitle = ranks[0].title;
+      for (let i = 0; i < ranks.length; i++) {
+        if (xp >= ranks[i].min) {
+          level = i + 1;
+          rankTitle = ranks[i].title;
+        }
+      }
+      return { xp, level, rankTitle };
+    }
+
+    function isProjectTracked() {
+      if (!state?.game) return false;
+      if (state.game.projectLinked === true) return true;
+      const title = (state.game.title || "").trim();
+      return title !== "" && title !== "Untitled Indie Project";
+    }
+
+    function renderTrackingStatus() {
+      const tracked = isProjectTracked();
+      document.getElementById("untracked-banner").classList.toggle("hidden", tracked);
+      const stBadge = document.getElementById("install-tracking-status");
+      const toggleBtn = document.getElementById("btn-toggle-project-linked");
+      if (tracked) {
+        stBadge.className = "badge badge-ai";
+        stBadge.textContent = "🟢 Actively Tracking Project";
+        toggleBtn.className = "btn-sm";
+        toggleBtn.textContent = "Reset to Untracked";
+      } else {
+        stBadge.className = "badge badge-error";
+        stBadge.textContent = "⚠️ Not Currently Tracking";
+        toggleBtn.className = "btn-success btn-sm";
+        toggleBtn.textContent = "Mark This Folder as Tracking";
+      }
+      document.getElementById("install-active-root").textContent = serverMeta.projectRoot ? `Active: ${serverMeta.projectRoot}` : "";
+      document.getElementById("btn-back-to-template").classList.toggle("hidden", serverMeta.isTemplateRoot !== false);
+    }
+
+    async function loadSiblingProjects() {
+      const wrap = document.getElementById("install-siblings-wrap");
+      const chips = document.getElementById("install-sibling-chips");
+      if (!chips) return;
+      try {
+        const res = await fetch("/api/list-sibling-projects");
+        const data = await res.json();
+        const parentInput = document.getElementById("new-proj-parent");
+        if (parentInput && !parentInput.value.trim() && data.parentDir) {
+          parentInput.value = data.parentDir;
+          updateNewProjectPreview();
+        }
+        const siblings = data.siblings || [];
+        wrap.classList.toggle("hidden", siblings.length === 0);
+        chips.innerHTML = "";
+        siblings.forEach(s => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = s.hasStudio ? "btn-success btn-sm" : "btn-sm";
+          btn.title = s.fullPath;
+          btn.innerHTML = `${s.hasStudio ? "✓ " : "📁 "}${escapeHtml(s.name)}${s.hasStudio ? " (Installed)" : ""}`;
+          btn.addEventListener("click", () => {
+            playPop();
+            document.getElementById("install-target-folder").value = s.fullPath;
+          });
+          chips.appendChild(btn);
+
+          if (s.hasStudio && serverMeta.projectRoot !== s.fullPath) {
+            const sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "btn-sm";
+            sw.textContent = `Switch → ${s.name}`;
+            sw.addEventListener("click", () => switchActiveProject(s.fullPath));
+            chips.appendChild(sw);
+          }
+        });
+      } catch {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    async function switchActiveProject(targetFolder) {
+      playPop();
+      try {
+        const res = await fetch("/api/switch-project", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetFolder })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Could not switch project");
+          return;
+        }
+        await fetchState(true);
+        populateStaticSelects();
+        await fetchInbox();
+        await fetchArtFiles();
+        await fetchBuildTargets();
+        renderTrackingStatus();
+        loadSiblingProjects();
+        playChime();
+        showToast(`Switched workbench to ${state.game?.title || data.activeRoot}`);
+      } catch (err) {
+        showToast("Switch error: " + err.message);
+      }
+    }
+
+    async function runAutoInstall(originBtn) {
+      const targetFolder = document.getElementById("install-target-folder").value.trim();
+      if (!targetFolder) {
+        showToast("Select or paste a game project folder first.");
+        return;
+      }
+      const includeStarterDocs = document.getElementById("opt-starter-docs").checked;
+      const updateGitignore = document.getElementById("opt-gitignore").checked;
+      const switchAfterInstall = document.getElementById("opt-switch-project").checked;
+
+      const btn = document.getElementById("btn-run-auto-install");
+      btn.disabled = true;
+      btn.textContent = "Installing...";
+      try {
+        const res = await fetch("/api/install-to-project", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetFolder, includeStarterDocs, updateGitignore, switchAfterInstall })
+        });
+        const data = await res.json();
+        const box = document.getElementById("install-result-box");
+        if (!data.ok) {
+          box.classList.remove("hidden");
+          box.style.background = "var(--coral-bg)";
+          box.innerHTML = `<strong>Install Error:</strong> <span class="small">${escapeHtml(data.error || "Failed")}</span>`;
+          return;
+        }
+        playChime();
+        burstConfetti(originBtn);
+        box.classList.remove("hidden");
+        box.style.background = "var(--success-bg)";
+        box.innerHTML = `
+          <div style="font-weight: 800;">&#x2705; Installed into ${escapeHtml(data.targetFolder)}</div>
+          <div class="small"><strong>Installed / Updated (${data.copied.length}):</strong> ${escapeHtml(data.copied.join(", ") || "None")}</div>
+          ${data.skipped.length ? `<div class="small muted"><strong>Safely Preserved (${data.skipped.length}):</strong> ${escapeHtml(data.skipped.join(", "))}</div>` : ""}
+          <div class="small" style="font-weight: 700;">${data.switched ? "Dashboard switched live to this project! Now copy & paste Step 2 into your AI thread." : "Ready! Now copy & paste Step 2 into your AI thread."}</div>
+        `;
+        if (data.switched) {
+          await fetchState(true);
+          populateStaticSelects();
+          await fetchInbox();
+          await fetchArtFiles();
+          await fetchBuildTargets();
+          renderTrackingStatus();
+        }
+        loadSiblingProjects();
+      } catch (err) {
+        showToast("Install failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Auto-Install Into Project Folder";
+      }
+    }
+
+    function setInstallMode(mode) {
+      const m = mode === "existing" ? "existing" : "new";
+      document.getElementById("install-mode-new").classList.toggle("hidden", m !== "new");
+      document.getElementById("install-mode-existing").classList.toggle("hidden", m !== "existing");
+      document.querySelectorAll(".install-mode-btn").forEach(btn => {
+        btn.className = btn.dataset.installMode === m ? "btn-primary btn-sm install-mode-btn" : "btn-sm install-mode-btn";
+      });
+    }
+
+    function updateNewProjectPreview() {
+      const name = (document.getElementById("new-proj-name").value || "").trim() || "my-indie-game";
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "my-indie-game";
+      const parent = (document.getElementById("new-proj-parent").value || "").trim() || "<parent-folder>";
+      const sep = parent.includes("\\") ? "\\" : "/";
+      document.getElementById("new-proj-preview").textContent = `${parent.replace(/[\\/]+$/, "")}${sep}${slug}`;
+    }
+
+    async function runCreateNewProject(originBtn) {
+      const projectName = document.getElementById("new-proj-name").value.trim();
+      const parentFolder = document.getElementById("new-proj-parent").value.trim();
+      const genre = document.getElementById("new-proj-genre").value.trim();
+      const engine = document.getElementById("new-proj-engine").value.trim();
+      const initGit = document.getElementById("opt-new-git").checked;
+      const createAgentPointers = document.getElementById("opt-new-pointers").checked;
+      const switchAfterInstall = document.getElementById("opt-new-switch").checked;
+
+      if (!projectName) {
+        showToast("Enter a Game Name first.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-run-create-new");
+      btn.disabled = true;
+      btn.textContent = "Creating...";
+      try {
+        const res = await fetch("/api/create-new-project", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ parentFolder, projectName, genre, engine, initGit, createAgentPointers, switchAfterInstall })
+        });
+        const data = await res.json();
+        const box = document.getElementById("install-result-box");
+        if (!data.ok) {
+          box.classList.remove("hidden");
+          box.style.background = "var(--coral-bg)";
+          box.innerHTML = `<strong>Create Error:</strong> <span class="small">${escapeHtml(data.error || "Failed")}</span>`;
+          return;
+        }
+        playChime();
+        burstConfetti(originBtn);
+        box.classList.remove("hidden");
+        box.style.background = "var(--success-bg)";
+        box.innerHTML = `
+          <div style="font-weight: 800;">&#x1F680; Created New Game Project: ${escapeHtml(data.targetFolder)}</div>
+          <div class="small"><strong>Scaffolded (${data.created.length}):</strong> ${escapeHtml(data.created.join(", "))}</div>
+          <div class="small"><strong>Git Initialized:</strong> ${data.gitInitialized ? "Yes (branch: main)" : "Skipped / git not found"}</div>
+          <div class="small" style="font-weight: 700;">${data.switched ? "Dashboard switched live to your new game! Copy & paste Step 2 into your AI chat to start building." : "Ready!"}</div>
+        `;
+        if (data.switched) {
+          await fetchState(true);
+          populateStaticSelects();
+          await fetchInbox();
+          await fetchArtFiles();
+          await fetchBuildTargets();
+          renderTrackingStatus();
+        }
+        loadSiblingProjects();
+      } catch (err) {
+        showToast("Create failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Create & Launch New Game Project";
+      }
+    }
+
+    function openInstallModal(mode = "new") {
+      playPop();
+      setInstallMode(mode);
+      renderTrackingStatus();
+      loadSiblingProjects();
+      updateNewProjectPreview();
+      document.getElementById("install-result-box").classList.add("hidden");
+      document.getElementById("install-modal").classList.remove("hidden");
+    }
+
+    function renderHeader() {
+      setInputIfIdle("meta-title", state.game.title);
+      setInputIfIdle("meta-genre", state.game.genre);
+      setInputIfIdle("meta-engine", state.game.engine);
+      setInputIfIdle("meta-target", state.game.targetLaunch);
+      renderTrackingStatus();
+
+      const curIdx = state.game.currentStageIndex || 0;
+      const curStage = state.stages[curIdx];
+      document.getElementById("header-current-stage").textContent =
+        `${STAGE_ICONS[curIdx]} Now: ${STAGE_NUMERALS[curIdx]} ${curStage.title}`;
+
+      const { xp, level, rankTitle } = computeStudioXP();
+      document.getElementById("studio-level-pill").textContent = `LVL ${level} • ${rankTitle} (${xp} XP)`;
+
+      let total = 0;
+      let done = 0;
+      state.stages.forEach(s => {
+        total += s.tasks.length;
+        done += s.tasks.filter(t => t.status === "done").length;
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById("overall-progress-bar").style.width = `${pct}%`;
+      document.getElementById("overall-progress-text").textContent = `${done}/${total} agreed (${pct}%)`;
+
+      const lb = state.quickLinks?.latestBuild || {};
+      const ver = lb.version || "No build";
+      const folderPath = lb.folderPath || lb.path || "builds";
+      const exePath = lb.exeOrBatPath || lb.launchTarget || "";
+      const exeLabel = exePath ? exePath.split("/").pop() : "Not set";
+
+      document.getElementById("hdr-build-ver").textContent = `Latest: ${ver}`;
+      document.getElementById("hdr-build-date").textContent = lb.updatedAt ? String(lb.updatedAt).slice(0, 10) : "";
+      document.getElementById("hdr-build-notes").textContent = lb.notes || "";
+      document.getElementById("hdr-build-folder").textContent = `📂 Folder: ${folderPath}`;
+      document.getElementById("hdr-build-folder").title = `Open ${folderPath}`;
+      const exeBtn = document.getElementById("hdr-build-exe");
+      exeBtn.textContent = exePath ? `▶ Run Test: ${exeLabel}` : "Set .exe / .bat";
+      exeBtn.title = exePath || "Configure .exe or .bat in Builds, Art & Links";
+      const urlBtn = document.getElementById("hdr-build-url");
+      urlBtn.classList.toggle("hidden", !(lb.url && lb.url.trim()));
+      updateSyncTimestamp();
+
+      const reviewItems = collectReviewItems();
+      const reviewBtn = document.getElementById("btn-review-jump");
+      document.getElementById("review-badge-count").textContent = String(reviewItems.length);
+      reviewBtn.classList.toggle("hidden", reviewItems.length === 0);
+
+      const asideReview = document.getElementById("aside-review-card");
+      asideReview.classList.toggle("hidden", reviewItems.length === 0);
+      document.getElementById("aside-review-text").textContent =
+        `${reviewItems.length} item${reviewItems.length === 1 ? "" : "s"} marked Ready for Review by Gemini awaiting your approval.`;
+    }
+
+    function renderPipelineStrip() {
+      const strip = document.getElementById("pipeline-strip");
+      strip.innerHTML = "";
+      const curIdx = state.game.currentStageIndex || 0;
+
+      state.stages.forEach((stage, idx) => {
+        const total = stage.tasks.length;
+        const done = stage.tasks.filter(t => t.status === "done").length;
+        const review = stage.tasks.filter(t => t.status === "ready_for_review").length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        const isCurrent = idx === curIdx;
+        const isAgreed = stage.milestoneStatus === "agreed" || (total > 0 && done === total);
+        const isReview = stage.milestoneStatus === "ready_for_review" || review > 0;
+        const isViewing = idx === viewingStageIndex;
+
+        let badgeClass = "";
+        let badgeLabel = "Upcoming";
+        if (isAgreed) {
+          badgeClass = "badge-ai";
+          badgeLabel = "Cleared!";
+        } else if (isReview) {
+          badgeClass = "badge-together";
+          badgeLabel = "Review!";
+        } else if (isCurrent) {
+          badgeClass = "badge-human";
+          badgeLabel = "Active";
+        } else if (idx === curIdx + 1) {
+          badgeClass = "badge-together";
+          badgeLabel = "Up Next";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `stage-tile ${isCurrent ? "is-current" : ""} ${isAgreed ? "is-agreed" : ""} ${isReview ? "is-review" : ""} ${isViewing ? "is-viewing" : ""}`;
+        btn.innerHTML = `
+          <div class="between" style="width: 100%;">
+            <span style="font-size: 16px;">${STAGE_ICONS[idx]} <strong style="font-size: 13px;">${STAGE_NUMERALS[idx]}</strong></span>
+            <span class="badge ${badgeClass}">${badgeLabel}</span>
+          </div>
+          <div style="font-weight: 800; font-size: 13px; line-height: 1.25;">${escapeHtml(stage.title)}</div>
+          ${isCurrent ? `<div class="small" style="font-weight: 800;">&#x1F9D1;&#x200D;&#x1F4BB;&#x1F916; You + AI Here</div>` : ""}
+          <div class="stack-sm" style="width: 100%; gap: 4px;">
+            <div class="between small muted tabular" style="font-weight: 700;">
+              <span>${done}/${total}${review ? ` (+${review})` : ""}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${pct}%; background: ${isAgreed ? "var(--success)" : "var(--primary)"};"></div>
+            </div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          playSwitch();
+          viewingStageIndex = idx;
+          stageRoleFilter = null;
+          isEditingStage = false;
+          renderAll();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderStageWorkspace() {
+      const stage = state.stages[viewingStageIndex];
+      const curIdx = state.game.currentStageIndex || 0;
+      const isCurrent = viewingStageIndex === curIdx;
+      const done = stage.tasks.filter(t => t.status === "done").length;
+      const rev = stage.tasks.filter(t => t.status === "ready_for_review").length;
+
+      const stageBadge = document.getElementById("stage-badge");
+      if (stage.milestoneStatus === "agreed") {
+        stageBadge.className = "badge badge-ai";
+        stageBadge.textContent = "✓ Milestone Agreed";
+      } else if (stage.milestoneStatus === "ready_for_review") {
+        stageBadge.className = "badge badge-together";
+        stageBadge.textContent = "★ Ready for Review";
+      } else if (isCurrent) {
+        stageBadge.className = "badge badge-human";
+        stageBadge.textContent = "Current Stage";
+      } else if (viewingStageIndex === curIdx + 1) {
+        stageBadge.className = "badge badge-together";
+        stageBadge.textContent = "Next Stage Preview";
+      } else {
+        stageBadge.className = "badge";
+        stageBadge.textContent = viewingStageIndex < curIdx ? "Earlier Stage" : "Upcoming Stage";
+      }
+
+      document.getElementById("stage-counts").textContent =
+        `${done}/${stage.tasks.length} agreed${rev ? ` • ${rev} ready for review` : ""}`;
+      document.getElementById("stage-title").textContent =
+        `${STAGE_ICONS[viewingStageIndex]} ${STAGE_NUMERALS[viewingStageIndex]} ${stage.title}`;
+      document.getElementById("stage-goal").textContent = stage.goal;
+
+      document.getElementById("btn-set-current").classList.toggle("hidden", isCurrent);
+      document.getElementById("btn-agree-advance").classList.toggle("hidden", !(isCurrent && viewingStageIndex < state.stages.length - 1));
+      document.getElementById("milestone-review-banner").classList.toggle("hidden", stage.milestoneStatus !== "ready_for_review");
+
+      const editBox = document.getElementById("edit-stage-box");
+      editBox.classList.toggle("hidden", !isEditingStage);
+      if (isEditingStage) {
+        setInputIfIdle("edit-stage-title", stage.title);
+        setInputIfIdle("edit-stage-goal", stage.goal);
+      }
+
+      const counts = { all: stage.tasks.length, human: 0, ai: 0, together: 0 };
+      stage.tasks.forEach(t => { counts[getRole(t.roleId).owner] += 1; });
+
+      const filterDefs = [
+        { key: "all", label: "All", dotStyle: "background: var(--ink);" },
+        { key: "human", label: "You Do", dotClass: "dot-human" },
+        { key: "ai", label: "I Do (AI)", dotClass: "dot-ai" },
+        { key: "together", label: "Together", dotClass: "dot-together" }
+      ];
+      const filterBar = document.getElementById("stage-owner-filters");
+      filterBar.innerHTML = "";
+      filterDefs.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = stageOwnerFilter === f.key ? "btn-primary btn-sm" : "btn-sm";
+        b.innerHTML = `<span class="dot ${f.dotClass || ""}" style="${f.dotStyle || ""}"></span> ${f.label} (${counts[f.key]})`;
+        b.addEventListener("click", () => {
+          playSwitch();
+          stageOwnerFilter = f.key;
+          renderStageWorkspace();
+        });
+        filterBar.appendChild(b);
+      });
+
+      const roleBanner = document.getElementById("role-filter-banner");
+      roleBanner.classList.toggle("hidden", !stageRoleFilter);
+      if (stageRoleFilter) {
+        document.getElementById("role-filter-label").textContent = getRole(stageRoleFilter).title;
+      }
+
+      const list = document.getElementById("stage-task-list");
+      const visible = stage.tasks.filter(t => {
+        const r = getRole(t.roleId);
+        return (stageOwnerFilter === "all" || r.owner === stageOwnerFilter) && (!stageRoleFilter || r.id === stageRoleFilter);
+      });
+
+      list.innerHTML = "";
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="subcard small muted" style="text-align: center;">No tasks match this filter in this stage.</div>`;
+      } else {
+        visible.forEach(task => {
+          const role = getRole(task.roleId);
+          const meta = OWNER_META[role.owner];
+          const isReview = task.status === "ready_for_review";
+          const isDone = task.status === "done";
+
+          const row = document.createElement("div");
+          row.className = `task-row ${isReview ? "is-review" : ""} ${isDone ? "is-done" : ""}`;
+          row.innerHTML = `
+            <input type="checkbox" class="bouncy-cb" ${isDone ? "checked" : ""} aria-label="Mark task agreed/done" />
+            <div class="stack-sm" style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600;" class="${isDone ? "task-text-done" : ""}">${escapeHtml(task.text)}</div>
+              <div class="row">
+                <span class="badge ${meta.badgeClass}"><span class="dot ${meta.dotClass}"></span>${meta.shortLabel}</span>
+                <span class="badge">${escapeHtml(role.title)}</span>
+                ${isReview ? `<span class="badge badge-together">★ Ready for Review (${escapeHtml(task.updatedBy || "ai")})</span>` : ""}
+                ${isDone ? `<span class="badge badge-ai">✓ Agreed</span>` : ""}
+              </div>
+            </div>
+            <div class="row" style="flex-shrink: 0;">
+              ${isReview ? `
+                <button type="button" class="btn-success btn-sm act-approve">Approve ✓</button>
+                <button type="button" class="btn-danger btn-sm act-return">Return</button>
+              ` : ""}
+              <button type="button" class="btn-sm act-del" title="Delete task">&times;</button>
+            </div>
+          `;
+
+          const cb = row.querySelector('input[type="checkbox"]');
+          cb.addEventListener("change", () => {
+            task.status = cb.checked ? "done" : "todo";
+            task.updatedBy = "human";
+            if (cb.checked) {
+              playPop();
+              burstConfetti(cb);
+            } else if (stage.milestoneStatus === "agreed") {
+              stage.milestoneStatus = "in_progress";
+            }
+            scheduleSave(true);
+            renderAll();
+          });
+
+          if (isReview) {
+            const approveBtn = row.querySelector(".act-approve");
+            approveBtn.addEventListener("click", () => {
+              task.status = "done";
+              task.updatedBy = "human";
+              playChime();
+              burstConfetti(approveBtn);
+              scheduleSave(true);
+              renderAll();
+            });
+            row.querySelector(".act-return").addEventListener("click", () => {
+              playPop();
+              task.status = "todo";
+              task.updatedBy = "human";
+              if (stage.milestoneStatus === "ready_for_review") stage.milestoneStatus = "in_progress";
+              scheduleSave(true);
+              renderAll();
+            });
+          }
+
+          row.querySelector(".act-del").addEventListener("click", () => {
+            playPop();
+            stage.tasks = stage.tasks.filter(x => x.id !== task.id);
+            scheduleSave(true);
+            renderAll();
+          });
+
+          list.appendChild(row);
+        });
+      }
+    }
+
+    function renderStudioAside() {
+      const stage = state.stages[viewingStageIndex];
+      const split = { human: { total: 0, done: 0 }, ai: { total: 0, done: 0 }, together: { total: 0, done: 0 } };
+      const roleMap = new Map();
+
+      stage.tasks.forEach(t => {
+        const r = getRole(t.roleId);
+        split[r.owner].total += 1;
+        if (t.status === "done") split[r.owner].done += 1;
+        if (!roleMap.has(r.id)) roleMap.set(r.id, { total: 0, done: 0, review: 0 });
+        const entry = roleMap.get(r.id);
+        entry.total += 1;
+        if (t.status === "done") entry.done += 1;
+        if (t.status === "ready_for_review") entry.review += 1;
+      });
+
+      const total = stage.tasks.length;
+      const open = total - stage.tasks.filter(t => t.status === "done").length;
+      document.getElementById("split-counts").textContent = `${open} open / ${total} total`;
+
+      document.getElementById("split-bar").innerHTML = ["human", "ai", "together"].map(k => {
+        const pct = total === 0 ? 0 : (split[k].total / total) * 100;
+        const fill = k === "together" ? "var(--warning-bg)" : OWNER_META[k].colorVar;
+        return `<div style="width: ${pct}%; background: ${fill};"></div>`;
+      }).join("");
+
+      document.getElementById("split-cards").innerHTML = ["human", "ai", "together"].map(k => {
+        const m = OWNER_META[k];
+        return `
+          <div class="subcard stack-sm" style="padding: 8px; background: var(--card);">
+            <div class="row" style="gap: 5px;"><span class="dot ${m.dotClass}"></span><strong class="small">${m.shortLabel}</strong></div>
+            <div class="small muted tabular">${split[k].total - split[k].done} open &bull; ${split[k].done} done</div>
+          </div>
+        `;
+      }).join("");
+
+      const activeRoles = STUDIO_ROLES.filter(r => roleMap.has(r.id));
+      document.getElementById("active-hats-count").textContent = `${activeRoles.length} / ${STUDIO_ROLES.length}`;
+      const activeList = document.getElementById("active-hats-list");
+      activeList.innerHTML = "";
+      activeRoles.forEach(r => {
+        const rs = roleMap.get(r.id);
+        const m = OWNER_META[r.owner];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `role-btn ${stageRoleFilter === r.id ? "is-active" : ""}`;
+        btn.innerHTML = `
+          <div style="min-width: 0;">
+            <div style="font-weight: 800;">${escapeHtml(r.title)}</div>
+            <div class="small muted">${escapeHtml(r.dept)}</div>
+          </div>
+          <div class="row" style="flex-shrink: 0;">
+            <span class="badge ${m.badgeClass}"><span class="dot ${m.dotClass}"></span>${m.shortLabel}</span>
+            <span class="small tabular" style="font-weight: 800; color: ${rs.done === rs.total ? "var(--success)" : "var(--muted)"};">${rs.done}/${rs.total}</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          playSwitch();
+          stageRoleFilter = stageRoleFilter === r.id ? null : r.id;
+          renderAll();
+        });
+        activeList.appendChild(btn);
+      });
+
+      const nextCard = document.getElementById("next-phase-card");
+      if (viewingStageIndex < state.stages.length - 1) {
+        const nIdx = viewingStageIndex + 1;
+        const nStage = state.stages[nIdx];
+        const nIds = [...new Set(nStage.tasks.map(t => t.roleId))];
+        const nRoles = STUDIO_ROLES.filter(r => nIds.includes(r.id));
+
+        nextCard.innerHTML = `
+          <div class="between" style="align-items: flex-start;">
+            <div>
+              <div class="small" style="font-weight: 800; color: var(--warning); text-transform: uppercase;">Up Next &bull; Phase Handoff</div>
+              <h3 class="title-md">${STAGE_ICONS[nIdx]} ${STAGE_NUMERALS[nIdx]} ${escapeHtml(nStage.title)}</h3>
+            </div>
+            <button id="btn-preview-next" type="button" class="btn-sm">Preview &rarr;</button>
+          </div>
+          <p class="small muted" style="margin: 0;">${escapeHtml(nStage.goal)}</p>
+          <div class="stack-sm">
+            <span class="small" style="font-weight: 800;">Hats Needed Next (${nRoles.length}):</span>
+            <div class="row">
+              ${nRoles.map(r => {
+                const m = OWNER_META[r.owner];
+                const ramp = !roleMap.has(r.id);
+                return `<span class="badge ${m.badgeClass}"><span class="dot ${m.dotClass}"></span>${escapeHtml(r.title)}${ramp ? " (Ramp Up)" : ""}</span>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-preview-next").addEventListener("click", () => {
+          playSwitch();
+          viewingStageIndex = nIdx;
+          stageRoleFilter = null;
+          isEditingStage = false;
+          renderAll();
+        });
+      } else {
+        nextCard.innerHTML = `
+          <div class="small" style="font-weight: 800; color: var(--success); text-transform: uppercase;">Final Stage</div>
+          <h3 class="title-md">&#x1F680; Continuous Live Optimization Loop</h3>
+          <p class="small muted" style="margin: 0;">Backend/Auto-QA tracks live telemetry, Systems &amp; Balance tunes difficulty from player funnels, Community &amp; Partnerships talks with players, and Producer &amp; Marketing ship updates.</p>
+        `;
+      }
+
+      const standby = STUDIO_ROLES.filter(r => !roleMap.has(r.id));
+      document.getElementById("standby-hats-count").textContent = String(standby.length);
+      document.getElementById("standby-hats-list").innerHTML = standby.map(r => {
+        const m = OWNER_META[r.owner];
+        return `<span class="badge"><span class="dot ${m.dotClass}"></span>${escapeHtml(r.title)}</span>`;
+      }).join("");
+    }
+
+    function renderTodosAndReview() {
+      const queue = collectReviewItems();
+      document.getElementById("review-queue-count").textContent = String(queue.length);
+      const qList = document.getElementById("review-queue-list");
+      qList.innerHTML = "";
+
+      if (queue.length === 0) {
+        qList.innerHTML = `<div class="subcard small" style="background: var(--card);">Nothing waiting for review right now. When Gemini finishes tasks or bug fixes, they'll appear here for your sign-off.</div>`;
+      } else {
+        queue.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "task-row between";
+          row.innerHTML = `
+            <div class="stack-sm" style="flex: 1; min-width: 200px;">
+              <div style="font-weight: 700;">${escapeHtml(item.title)}</div>
+              <div class="small muted">${escapeHtml(item.sub)}</div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn-success btn-sm q-approve">Approve ✓</button>
+              <button type="button" class="btn-danger btn-sm q-return">Send Back</button>
+            </div>
+          `;
+          const appBtn = row.querySelector(".q-approve");
+          appBtn.addEventListener("click", () => {
+            playChime();
+            burstConfetti(appBtn);
+            handleReviewAction(item, true);
+          });
+          row.querySelector(".q-return").addEventListener("click", () => {
+            playPop();
+            handleReviewAction(item, false);
+          });
+          qList.appendChild(row);
+        });
+      }
+
+      const fDefs = [
+        { key: "all", label: "All" },
+        { key: "open", label: "Open" },
+        { key: "ready_for_review", label: "Ready for Review" },
+        { key: "done", label: "Done" }
+      ];
+      const fBar = document.getElementById("todo-filters");
+      fBar.innerHTML = "";
+      fDefs.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = todoFilter === f.key ? "btn-primary btn-sm" : "btn-sm";
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          playSwitch();
+          todoFilter = f.key;
+          renderTodosAndReview();
+        });
+        fBar.appendChild(b);
+      });
+
+      const list = document.getElementById("todo-list");
+      const items = (state.todos || []).filter(td => {
+        if (todoFilter === "all") return true;
+        if (todoFilter === "open") return td.status !== "done";
+        return td.status === todoFilter;
+      });
+      list.innerHTML = "";
+      if (items.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No todos match this filter.</div>`;
+      } else {
+        items.forEach(td => {
+          const role = getRole(td.roleId);
+          const meta = OWNER_META[role.owner];
+          const isReview = td.status === "ready_for_review";
+          const isDone = td.status === "done";
+          const prioBadge = td.priority === "high" ? "badge-error" : td.priority === "medium" ? "badge-together" : "";
+          const stageNum = STAGE_NUMERALS[td.stageIndex ?? 0] || "①";
+
+          const row = document.createElement("div");
+          row.className = `task-row ${isReview ? "is-review" : ""} ${isDone ? "is-done" : ""}`;
+          row.innerHTML = `
+            <input type="checkbox" class="bouncy-cb" ${isDone ? "checked" : ""} aria-label="Toggle todo done" />
+            <div class="stack-sm" style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600;" class="${isDone ? "task-text-done" : ""}">${escapeHtml(td.text)}</div>
+              <div class="row">
+                <span class="badge ${prioBadge}">${escapeHtml(td.priority)}</span>
+                <span class="badge ${meta.badgeClass}"><span class="dot ${meta.dotClass}"></span>${meta.shortLabel}</span>
+                <span class="badge">${escapeHtml(role.title)}</span>
+                <span class="badge">${stageNum}</span>
+                ${isReview ? `<span class="badge badge-together">★ Ready for Review</span>` : ""}
+              </div>
+            </div>
+            <div class="row">
+              ${isReview ? `<button type="button" class="btn-success btn-sm td-approve">Approve ✓</button>` : ""}
+              <button type="button" class="btn-sm td-del">&times;</button>
+            </div>
+          `;
+
+          const cb = row.querySelector('input[type="checkbox"]');
+          cb.addEventListener("change", () => {
+            td.status = cb.checked ? "done" : "todo";
+            td.updatedBy = "human";
+            if (cb.checked) {
+              playPop();
+              burstConfetti(cb);
+            }
+            scheduleSave(true);
+            renderAll();
+          });
+          if (isReview) {
+            const ap = row.querySelector(".td-approve");
+            ap.addEventListener("click", () => {
+              td.status = "done";
+              td.updatedBy = "human";
+              playChime();
+              burstConfetti(ap);
+              scheduleSave(true);
+              renderAll();
+            });
+          }
+          row.querySelector(".td-del").addEventListener("click", () => {
+            playPop();
+            state.todos = state.todos.filter(x => x.id !== td.id);
+            scheduleSave(true);
+            renderAll();
+          });
+          list.appendChild(row);
+        });
+      }
+    }
+
+    function handleReviewAction(item, approve) {
+      if (item.kind === "milestone") {
+        const st = state.stages[item.stageIndex];
+        st.milestoneStatus = approve ? "agreed" : "in_progress";
+        if (approve) {
+          st.agreedAt = new Date().toISOString();
+          st.tasks.forEach(t => { if (t.status === "ready_for_review") { t.status = "done"; t.updatedBy = "human"; } });
+          if (item.stageIndex === state.game.currentStageIndex && item.stageIndex < state.stages.length - 1) {
+            state.game.currentStageIndex += 1;
+            viewingStageIndex = state.game.currentStageIndex;
+          }
+        }
+      } else if (item.kind === "stage_task") {
+        const t = state.stages[item.stageIndex].tasks.find(x => x.id === item.taskId);
+        if (t) {
+          t.status = approve ? "done" : "todo";
+          t.updatedBy = "human";
+        }
+      } else if (item.kind === "todo") {
+        const td = state.todos.find(x => x.id === item.todoId);
+        if (td) {
+          td.status = approve ? "done" : "todo";
+          td.updatedBy = "human";
+        }
+      } else if (item.kind === "bug") {
+        const b = state.bugs.find(x => x.id === item.bugId);
+        if (b) b.status = approve ? "fixed" : "open";
+      } else if (item.kind === "launch_item") {
+        const li = state.launchChecklist.items.find(x => x.id === item.itemId);
+        if (li) {
+          li.status = approve ? "done" : "todo";
+          li.updatedBy = "human";
+        }
+      }
+      scheduleSave(true);
+      renderAll();
+    }
+
+    function renderArtGallery() {
+      const gal = document.getElementById("local-art-gallery");
+      if (!gal) return;
+      gal.innerHTML = "";
+      if (artFiles.length === 0) {
+        gal.innerHTML = `<div class="subcard small muted" style="grid-column: 1 / -1;">No images found in <code>art/references</code> yet. Drop PNG/JPG/WebP/SVG files there and click Refresh Gallery.</div>`;
+        return;
+      }
+      artFiles.forEach(f => {
+        const card = document.createElement("div");
+        card.className = "subcard stack-sm";
+        card.style.background = "var(--card)";
+        const src = `/api/local-file?path=${encodeURIComponent(f.relPath)}`;
+        card.innerHTML = `
+          <img src="${src}" alt="${escapeHtml(f.name)}" style="width: 100%; height: 140px; object-fit: cover; border-radius: 8px; border: 2px solid var(--ink); cursor: pointer;" />
+          <div class="small" style="font-weight: 700; word-break: break-all;">${escapeHtml(f.name)}</div>
+        `;
+        card.querySelector("img").addEventListener("click", () => {
+          playPop();
+          openLightbox(src, f.relPath);
+        });
+        gal.appendChild(card);
+      });
+    }
+
+    function renderDiscoveredBuilds() {
+      const list = document.getElementById("discovered-builds-list");
+      if (!list) return;
+      list.innerHTML = "";
+      const entries = buildDiscovery.entries || [];
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No .exe, .bat, .cmd, or .html files found inside <code>builds/</code>.</div>`;
+        return;
+      }
+      const curExe = state.quickLinks?.latestBuild?.exeOrBatPath || state.quickLinks?.latestBuild?.launchTarget || "";
+      entries.forEach(item => {
+        const isCurrent = item.relPath === curExe;
+        const sizeKb = item.size < 1024 ? `${item.size} B` : item.size < 1048576 ? `${(item.size / 1024).toFixed(1)} KB` : `${(item.size / 1048576).toFixed(1)} MB`;
+        const row = document.createElement("div");
+        row.className = "subcard between";
+        row.style.background = isCurrent ? "var(--success-bg)" : "var(--content)";
+        row.innerHTML = `
+          <div class="stack-sm" style="flex: 1; min-width: 180px;">
+            <div class="row">
+              <strong style="font-size: 13px;">${escapeHtml(item.name)}</strong>
+              <span class="badge">${escapeHtml(item.ext)}</span>
+              ${isCurrent ? `<span class="badge badge-ai">★ Latest</span>` : ""}
+            </div>
+            <div class="small muted tabular" style="font-weight: 600;">${escapeHtml(item.relPath)} &bull; ${sizeKb}</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary btn-sm bld-run">&#x25B6; Run Test</button>
+            <button type="button" class="btn-sm bld-folder">&#x1F4C2; Folder</button>
+            ${isCurrent ? "" : `<button type="button" class="btn-sm bld-set">Set Latest</button>`}
+          </div>
+        `;
+        row.querySelector(".bld-run").addEventListener("click", () => runTestTarget(item.relPath));
+        row.querySelector(".bld-folder").addEventListener("click", () => openFolder(item.folderRelPath));
+        const setBtn = row.querySelector(".bld-set");
+        if (setBtn) {
+          setBtn.addEventListener("click", () => {
+            playPop();
+            const lb = state.quickLinks.latestBuild;
+            lb.folderPath = item.folderRelPath;
+            lb.path = item.folderRelPath;
+            lb.exeOrBatPath = item.relPath;
+            lb.launchTarget = item.relPath;
+            lb.updatedAt = new Date().toISOString();
+            scheduleSave(true);
+            renderAll();
+            showToast(`Set latest build target to ${item.relPath}`);
+          });
+        }
+        list.appendChild(row);
+      });
+    }
+
+    function renderBuildHistory() {
+      const list = document.getElementById("build-history-list");
+      if (!list) return;
+      list.innerHTML = "";
+      const history = state.quickLinks?.latestBuild?.history || [];
+      if (history.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No archived builds yet. Click "Archive to History" above after cutting a build.</div>`;
+        return;
+      }
+      history.forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "subcard stack-sm";
+        row.innerHTML = `
+          <div class="between">
+            <div class="row">
+              <span class="badge badge-human">${escapeHtml(entry.version)}</span>
+              <span class="badge">${escapeHtml(entry.date || "")}</span>
+            </div>
+            <div class="row">
+              ${entry.folderPath ? `<button type="button" class="btn-sm hist-folder">Folder</button>` : ""}
+              ${entry.exeOrBatPath ? `<button type="button" class="btn-primary btn-sm hist-run">&#x25B6; Run</button>` : ""}
+              <button type="button" class="btn-sm hist-restore">Set Latest</button>
+              <button type="button" class="btn-sm hist-del">&times;</button>
+            </div>
+          </div>
+          <div class="small muted" style="font-weight: 600;">${escapeHtml(entry.exeOrBatPath || entry.folderPath || "")}</div>
+          ${entry.notes ? `<div class="small">${escapeHtml(entry.notes)}</div>` : ""}
+        `;
+        const fBtn = row.querySelector(".hist-folder");
+        if (fBtn) fBtn.addEventListener("click", () => openFolder(entry.folderPath));
+        const rBtn = row.querySelector(".hist-run");
+        if (rBtn) rBtn.addEventListener("click", () => runTestTarget(entry.exeOrBatPath));
+        row.querySelector(".hist-restore").addEventListener("click", () => {
+          playPop();
+          const lb = state.quickLinks.latestBuild;
+          lb.version = entry.version;
+          lb.folderPath = entry.folderPath || "builds";
+          lb.path = lb.folderPath;
+          lb.exeOrBatPath = entry.exeOrBatPath || "";
+          lb.launchTarget = lb.exeOrBatPath;
+          lb.notes = entry.notes || "";
+          lb.updatedAt = new Date().toISOString();
+          scheduleSave(true);
+          renderAll();
+          showToast(`Restored ${entry.version} as Latest Build`);
+        });
+        row.querySelector(".hist-del").addEventListener("click", () => {
+          playPop();
+          state.quickLinks.latestBuild.history = state.quickLinks.latestBuild.history.filter(x => x.id !== entry.id);
+          scheduleSave(true);
+          renderBuildHistory();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderStudioDocsManager() {
+      const list = document.getElementById("studio-docs-list");
+      if (!list || !state) return;
+      list.innerHTML = "";
+      const docs = state.quickLinks?.documents || [];
+      if (docs.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No studio documents linked yet. Create one above!</div>`;
+        return;
+      }
+      docs.forEach(doc => {
+        const unread = getUnreadEntryForDoc(doc.relPath);
+        const row = document.createElement("div");
+        row.className = "subcard between";
+        row.style.background = unread ? "var(--warning-bg)" : "var(--card)";
+        row.innerHTML = `
+          <div class="stack-sm" style="flex: 1; min-width: 180px;">
+            <div class="row">
+              <strong style="font-size: 13px;">${escapeHtml(doc.icon || "📄")} ${escapeHtml(doc.label)}</strong>
+              <span class="badge">${escapeHtml(doc.category || "Doc")}</span>
+              ${doc.pinned !== false ? `<span class="badge badge-berry">Pinned</span>` : ""}
+              ${unread ? `<span class="badge badge-together">&#x1F7E1; Unread (+${unread.addedLines}/-${unread.removedLines})</span>` : `<span class="badge badge-ai">&#x1F7E2; Synced</span>`}
+            </div>
+            <div class="small muted">${escapeHtml(doc.relPath)}</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary btn-sm doc-edit">Edit</button>
+            <button type="button" class="btn-sm doc-ext">External</button>
+            <button type="button" class="btn-sm doc-pin">${doc.pinned !== false ? "Unpin" : "Pin"}</button>
+            <button type="button" class="btn-sm doc-del">&times;</button>
+          </div>
+        `;
+        row.querySelector(".doc-edit").addEventListener("click", () => openDocEditor(doc));
+        row.querySelector(".doc-ext").addEventListener("click", () => openDocExternal(doc.relPath));
+        row.querySelector(".doc-pin").addEventListener("click", () => {
+          playPop();
+          doc.pinned = doc.pinned === false;
+          scheduleSave(true);
+          renderHeaderDocs();
+          renderStudioDocsManager();
+        });
+        row.querySelector(".doc-del").addEventListener("click", () => {
+          playPop();
+          state.quickLinks.documents = state.quickLinks.documents.filter(x => x.id !== doc.id);
+          scheduleSave(true);
+          renderHeaderDocs();
+          renderStudioDocsManager();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderArtAndLinks() {
+      const lb = state.quickLinks?.latestBuild || {};
+      setInputIfIdle("build-version", lb.version);
+      setInputIfIdle("build-path", lb.folderPath || lb.path || "builds");
+      setInputIfIdle("build-target", lb.exeOrBatPath || lb.launchTarget || "");
+      setInputIfIdle("build-url", lb.url);
+      setInputIfIdle("build-notes", lb.notes);
+      setInputIfIdle("custom-project-folder", state.quickLinks?.projectFolder);
+
+      document.getElementById("project-root-display").textContent = serverMeta.projectRoot || "(studio root)";
+      renderDiscoveredBuilds();
+      renderBuildHistory();
+      renderArtGallery();
+      renderStudioDocsManager();
+
+      const list = document.getElementById("art-links-list");
+      list.innerHTML = "";
+      const refs = state.quickLinks?.artReferences || [];
+      if (refs.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No art reference links added yet.</div>`;
+      } else {
+        refs.forEach(ref => {
+          const isHttp = /^https?:\/\//i.test(ref.urlOrPath || "");
+          const row = document.createElement("div");
+          row.className = "subcard between";
+          row.innerHTML = `
+            <div class="stack-sm" style="flex: 1; min-width: 180px;">
+              <div class="row">
+                <strong style="font-size: 13px;">${escapeHtml(ref.label)}</strong>
+                <span class="badge">${escapeHtml(ref.category || "Ref")}</span>
+              </div>
+              <div class="small muted" style="word-break: break-all;">${escapeHtml(ref.urlOrPath)}</div>
+              ${ref.notes ? `<div class="small muted">${escapeHtml(ref.notes)}</div>` : ""}
+            </div>
+            <div class="row">
+              <button type="button" class="btn-sm ref-open">${isHttp ? "Open URL" : "Open / Preview"}</button>
+              <button type="button" class="btn-sm ref-del">&times;</button>
+            </div>
+          `;
+          row.querySelector(".ref-open").addEventListener("click", () => {
+            playPop();
+            if (isHttp) {
+              window.open(ref.urlOrPath, "_blank", "noopener");
+            } else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(ref.urlOrPath)) {
+              openLightbox(`/api/local-file?path=${encodeURIComponent(ref.urlOrPath)}`, ref.urlOrPath);
+            } else {
+              openFolder(ref.urlOrPath);
+            }
+          });
+          row.querySelector(".ref-del").addEventListener("click", () => {
+            playPop();
+            state.quickLinks.artReferences = state.quickLinks.artReferences.filter(x => x.id !== ref.id);
+            scheduleSave(true);
+            renderArtAndLinks();
+          });
+          list.appendChild(row);
+        });
+      }
+    }
+
+    function renderPlaytestsAndBugs() {
+      const ptList = document.getElementById("playtest-list");
+      ptList.innerHTML = "";
+      const pts = [...(state.playtests || [])].reverse();
+      if (pts.length === 0) {
+        ptList.innerHTML = `<div class="subcard small muted">No playtests logged yet.</div>`;
+      } else {
+        pts.forEach(pt => {
+          const card = document.createElement("div");
+          card.className = "subcard stack-sm";
+          card.style.background = "var(--card)";
+          card.innerHTML = `
+            <div class="between">
+              <div class="row">
+                <span class="badge badge-human">${escapeHtml(pt.buildVersion)}</span>
+                <span class="badge">${escapeHtml(pt.date)}</span>
+                <span class="badge badge-together">Feel: ${"★".repeat(pt.rating || 0)} (${pt.rating}/5)</span>
+              </div>
+              <button type="button" class="btn-sm pt-del">&times;</button>
+            </div>
+            <div class="small"><strong>Felt Great:</strong> ${escapeHtml(pt.feltGreat)}</div>
+            <div class="small"><strong>Felt Off:</strong> ${escapeHtml(pt.feltOff)}</div>
+            ${pt.nextTweak ? `<div class="small muted"><strong>Next Tweak:</strong> ${escapeHtml(pt.nextTweak)}</div>` : ""}
+          `;
+          card.querySelector(".pt-del").addEventListener("click", () => {
+            playPop();
+            state.playtests = state.playtests.filter(x => x.id !== pt.id);
+            scheduleSave(true);
+            renderPlaytestsAndBugs();
+          });
+          ptList.appendChild(card);
+        });
+      }
+
+      const bf = [
+        { key: "all", label: "All" },
+        { key: "open", label: "Open" },
+        { key: "ready_for_review", label: "Ready for Review" },
+        { key: "agent_qa", label: "Agent QA" },
+        { key: "fixed", label: "Fixed" }
+      ];
+      const bfBar = document.getElementById("bug-filters");
+      bfBar.innerHTML = "";
+      bf.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = bugFilter === f.key ? "btn-primary btn-sm" : "btn-sm";
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          playSwitch();
+          bugFilter = f.key;
+          renderPlaytestsAndBugs();
+        });
+        bfBar.appendChild(b);
+      });
+
+      const bList = document.getElementById("bug-list");
+      bList.innerHTML = "";
+      const bugs = (state.bugs || []).filter(b => {
+        if (bugFilter === "all") return true;
+        if (bugFilter === "agent_qa") return b.source === "agent_qa";
+        return b.status === bugFilter;
+      });
+      if (bugs.length === 0) {
+        bList.innerHTML = `<div class="subcard small muted">No bugs match this filter.</div>`;
+      } else {
+        bugs.forEach(b => {
+          const sevClass = b.severity === "blocker" ? "badge-error" : b.severity === "major" ? "badge-together" : "";
+          const stClass = b.status === "fixed" ? "badge-ai" : b.status === "ready_for_review" ? "badge-together" : "";
+          const card = document.createElement("div");
+          card.className = `subcard stack-sm ${b.status === "fixed" ? "is-done" : ""}`;
+          card.style.background = b.status === "ready_for_review" ? "var(--warning-bg)" : "var(--card)";
+          const imgSrc = b.screenshotPath ? `/api/local-file?path=${encodeURIComponent(b.screenshotPath)}` : "";
+
+          card.innerHTML = `
+            <div class="between" style="align-items: flex-start;">
+              <div class="stack-sm" style="flex: 1;">
+                <div style="font-weight: 700;" class="${b.status === "fixed" ? "task-text-done" : ""}">${escapeHtml(b.title)}</div>
+                <div class="row">
+                  <span class="badge ${sevClass}">${escapeHtml(b.severity)}</span>
+                  <span class="badge ${stClass}">${escapeHtml(b.status)}</span>
+                  <span class="badge">${b.source === "agent_qa" ? "Agent QA" : "Human"}</span>
+                </div>
+                ${b.reproSteps ? `<div class="small muted">${escapeHtml(b.reproSteps)}</div>` : ""}
+              </div>
+              <div class="row">
+                ${b.status === "ready_for_review" ? `<button type="button" class="btn-success btn-sm b-verify">Verify Fix ✓</button>` : ""}
+                ${b.status === "open" ? `<button type="button" class="btn-sm b-fix">Mark Fixed</button>` : ""}
+                ${b.status === "fixed" ? `<button type="button" class="btn-sm b-reopen">Reopen</button>` : ""}
+                <button type="button" class="btn-sm b-del">&times;</button>
+              </div>
+            </div>
+            ${imgSrc ? `<img src="${imgSrc}" alt="QA screenshot" style="max-height: 110px; border-radius: 8px; border: 2px solid var(--ink); cursor: pointer; align-self: flex-start;" />` : ""}
+          `;
+
+          if (imgSrc) {
+            card.querySelector("img").addEventListener("click", () => {
+              playPop();
+              openLightbox(imgSrc, b.screenshotPath);
+            });
+          }
+          const verifyBtn = card.querySelector(".b-verify");
+          if (verifyBtn) verifyBtn.addEventListener("click", () => {
+            b.status = "fixed";
+            playChime();
+            burstConfetti(verifyBtn);
+            scheduleSave(true);
+            renderAll();
+          });
+          const fixBtn = card.querySelector(".b-fix");
+          if (fixBtn) fixBtn.addEventListener("click", () => {
+            b.status = "fixed";
+            playPop();
+            burstConfetti(fixBtn);
+            scheduleSave(true);
+            renderAll();
+          });
+          const reopenBtn = card.querySelector(".b-reopen");
+          if (reopenBtn) reopenBtn.addEventListener("click", () => {
+            b.status = "open";
+            playPop();
+            scheduleSave(true);
+            renderAll();
+          });
+          card.querySelector(".b-del").addEventListener("click", () => {
+            playPop();
+            state.bugs = state.bugs.filter(x => x.id !== b.id);
+            scheduleSave(true);
+            renderAll();
+          });
+
+          bList.appendChild(card);
+        });
+      }
+    }
+
+    function renderDecisions() {
+      const fDefs = [
+        { key: "all", label: "All" },
+        { key: "decision", label: "Design Decisions" },
+        { key: "scope_cut", label: "Scope Cuts" }
+      ];
+      const fBar = document.getElementById("decision-filters");
+      fBar.innerHTML = "";
+      fDefs.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = decisionFilter === f.key ? "btn-primary btn-sm" : "btn-sm";
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          playSwitch();
+          decisionFilter = f.key;
+          renderDecisions();
+        });
+        fBar.appendChild(b);
+      });
+
+      const list = document.getElementById("decision-list");
+      list.innerHTML = "";
+      const items = [...(state.decisions || [])].reverse().filter(d => decisionFilter === "all" || d.type === decisionFilter);
+      if (items.length === 0) {
+        list.innerHTML = `<div class="subcard small muted">No decisions or scope cuts logged for this filter.</div>`;
+      } else {
+        items.forEach(d => {
+          const isCut = d.type === "scope_cut";
+          const card = document.createElement("div");
+          card.className = "subcard stack-sm";
+          card.style.background = "var(--card)";
+          card.innerHTML = `
+            <div class="between">
+              <div class="row">
+                <span class="badge ${isCut ? "badge-error" : "badge-human"}">${isCut ? "Scope Cut" : "Decision"}</span>
+                <span class="badge">${escapeHtml(d.date)}</span>
+                <strong style="font-size: 13px;">${escapeHtml(d.title)}</strong>
+              </div>
+              <button type="button" class="btn-sm dec-del">&times;</button>
+            </div>
+            <div class="small"><strong>Why:</strong> ${escapeHtml(d.rationale)}</div>
+            ${d.impact ? `<div class="small muted"><strong>Impact:</strong> ${escapeHtml(d.impact)}</div>` : ""}
+          `;
+          card.querySelector(".dec-del").addEventListener("click", () => {
+            playPop();
+            state.decisions = state.decisions.filter(x => x.id !== d.id);
+            scheduleSave(true);
+            renderDecisions();
+          });
+          list.appendChild(card);
+        });
+      }
+    }
+
+    function renderLaunchAndBudget() {
+      const kpis = state.launchChecklist?.kpis || {};
+      setInputIfIdle("kpi-wishlists", kpis.wishlists ?? 0);
+      setInputIfIdle("kpi-players", kpis.demoPlayers ?? 0);
+      setInputIfIdle("kpi-session", kpis.avgSessionMin ?? 0);
+      setInputIfIdle("kpi-retention", kpis.retentionD1Pct ?? 0);
+
+      const lcList = document.getElementById("launch-items-list");
+      lcList.innerHTML = "";
+      (state.launchChecklist?.items || []).forEach(li => {
+        const isDone = li.status === "done";
+        const isReview = li.status === "ready_for_review";
+        const row = document.createElement("div");
+        row.className = `task-row ${isReview ? "is-review" : ""} ${isDone ? "is-done" : ""}`;
+        row.innerHTML = `
+          <input type="checkbox" class="bouncy-cb" ${isDone ? "checked" : ""} />
+          <div class="stack-sm" style="flex: 1; min-width: 0;">
+            <div style="font-weight: 600;" class="${isDone ? "task-text-done" : ""}">${escapeHtml(li.text)}</div>
+            <div class="row">
+              <span class="badge">${escapeHtml(li.category)}</span>
+              ${isReview ? `<span class="badge badge-together">★ Ready for Review</span>` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn-sm lc-del">&times;</button>
+        `;
+        const cb = row.querySelector('input[type="checkbox"]');
+        cb.addEventListener("change", () => {
+          li.status = cb.checked ? "done" : "todo";
+          li.updatedBy = "human";
+          if (cb.checked) {
+            playPop();
+            burstConfetti(cb);
+          }
+          scheduleSave(true);
+          renderAll();
+        });
+        row.querySelector(".lc-del").addEventListener("click", () => {
+          playPop();
+          state.launchChecklist.items = state.launchChecklist.items.filter(x => x.id !== li.id);
+          scheduleSave(true);
+          renderAll();
+        });
+        lcList.appendChild(row);
+      });
+
+      const cList = document.getElementById("contacts-list");
+      cList.innerHTML = "";
+      (state.launchChecklist?.contacts || []).forEach(ct => {
+        const row = document.createElement("div");
+        row.className = "subcard between";
+        row.style.background = "var(--card)";
+        row.innerHTML = `
+          <div class="stack-sm" style="flex: 1;">
+            <div class="row">
+              <strong style="font-size: 13px;">${escapeHtml(ct.name)}</strong>
+              <span class="badge">${escapeHtml(ct.channel)}</span>
+              <span class="badge badge-human">${escapeHtml(ct.status)}</span>
+            </div>
+            ${ct.notes ? `<div class="small muted">${escapeHtml(ct.notes)}</div>` : ""}
+          </div>
+          <button type="button" class="btn-sm ct-del">&times;</button>
+        `;
+        row.querySelector(".ct-del").addEventListener("click", () => {
+          playPop();
+          state.launchChecklist.contacts = state.launchChecklist.contacts.filter(x => x.id !== ct.id);
+          scheduleSave(true);
+          renderLaunchAndBudget();
+        });
+        cList.appendChild(row);
+      });
+
+      const budget = state.budget || { ceilingUsd: 500, entries: [] };
+      setInputIfIdle("budget-ceiling", budget.ceilingUsd ?? 500);
+      const spent = (budget.entries || []).filter(e => e.status === "spent").reduce((s, e) => s + Number(e.amountUsd || 0), 0);
+      const planned = (budget.entries || []).filter(e => e.status === "planned").reduce((s, e) => s + Number(e.amountUsd || 0), 0);
+      const ceiling = Number(budget.ceilingUsd || 0);
+      const totalCommitted = spent + planned;
+      const remaining = ceiling - totalCommitted;
+      const pct = ceiling <= 0 ? 0 : Math.min(100, Math.round((totalCommitted / ceiling) * 100));
+
+      document.getElementById("budget-summary-text").textContent =
+        `Spent: $${spent.toFixed(2)} • Planned: $${planned.toFixed(2)} • Remaining: $${remaining.toFixed(2)} of $${ceiling.toFixed(2)}`;
+      const bBar = document.getElementById("budget-bar");
+      bBar.style.width = `${pct}%`;
+      bBar.style.background = pct >= 90 ? "var(--coral)" : pct >= 75 ? "var(--warning-bg)" : "var(--success)";
+
+      const bList = document.getElementById("budget-list");
+      bList.innerHTML = "";
+      (budget.entries || []).forEach(e => {
+        const row = document.createElement("div");
+        row.className = "subcard between";
+        row.style.background = "var(--card)";
+        row.innerHTML = `
+          <div class="row">
+            <span class="badge ${e.status === "spent" ? "badge-ai" : "badge-together"}">${escapeHtml(e.status)}</span>
+            <span class="badge">${escapeHtml(e.category)}</span>
+            <strong style="font-size: 13px;">${escapeHtml(e.description)}</strong>
+            <span class="small muted">${escapeHtml(e.date || "")}</span>
+          </div>
+          <div class="row">
+            <strong class="tabular">$${Number(e.amountUsd || 0).toFixed(2)}</strong>
+            <button type="button" class="btn-sm bud-del">&times;</button>
+          </div>
+        `;
+        row.querySelector(".bud-del").addEventListener("click", () => {
+          playPop();
+          state.budget.entries = state.budget.entries.filter(x => x.id !== e.id);
+          scheduleSave(true);
+          renderLaunchAndBudget();
+        });
+        bList.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      if (!state) return;
+      renderHeader();
+      renderHeaderDocs();
+      renderPipelineStrip();
+      renderStageWorkspace();
+      renderStudioAside();
+      renderTodosAndReview();
+      renderArtAndLinks();
+      renderPlaytestsAndBugs();
+      renderDecisions();
+      renderLaunchAndBudget();
+    }
+
+    function switchTab(tabName) {
+      playSwitch();
+      activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.setAttribute("aria-selected", String(btn.dataset.tab === tabName));
+      });
+      ["pipeline", "todos", "art", "qa", "decisions", "launch"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-caption").textContent = caption;
+      document.getElementById("lightbox").classList.remove("hidden");
+    }
+
+    // Wire events
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btn-review-jump").addEventListener("click", () => switchTab("todos"));
+    document.getElementById("aside-open-review").addEventListener("click", () => switchTab("todos"));
+    document.getElementById("ql-jump-art").addEventListener("click", () => switchTab("art"));
+    document.getElementById("ql-jump-todos").addEventListener("click", () => switchTab("todos"));
+
+    document.getElementById("ql-open-project").addEventListener("click", () => openFolder(""));
+    document.getElementById("ql-open-art").addEventListener("click", () => openFolder("art/references"));
+    document.getElementById("hdr-build-folder").addEventListener("click", () => launchBuild("folder"));
+    document.getElementById("hdr-build-exe").addEventListener("click", () => {
+      const lb = state.quickLinks?.latestBuild || {};
+      const exe = lb.exeOrBatPath || lb.launchTarget || "";
+      if (!exe) {
+        switchTab("art");
+        showToast("Set a .exe or .bat file under Latest Build & Test Launcher.");
+        return;
+      }
+      launchBuild("exe");
+    });
+    document.getElementById("hdr-build-url").addEventListener("click", () => launchBuild("url"));
+
+    document.getElementById("art-open-builds").addEventListener("click", () => launchBuild("folder"));
+    document.getElementById("art-launch-build").addEventListener("click", () => launchBuild("exe"));
+    document.getElementById("btn-refresh-builds").addEventListener("click", () => {
+      playPop();
+      fetchBuildTargets();
+    });
+    document.getElementById("btn-archive-build").addEventListener("click", (e) => {
+      playChime();
+      burstConfetti(e.currentTarget);
+      const lb = state.quickLinks.latestBuild;
+      if (!Array.isArray(lb.history)) lb.history = [];
+      lb.history.unshift({
+        id: "bld-" + Date.now(),
+        version: lb.version || "v0.0.0",
+        date: todayISO(),
+        folderPath: lb.folderPath || lb.path || "builds",
+        exeOrBatPath: lb.exeOrBatPath || lb.launchTarget || "",
+        notes: lb.notes || ""
+      });
+      scheduleSave(true);
+      renderBuildHistory();
+      showToast(`Archived ${lb.version || "build"} to Build History`);
+    });
+
+    document.getElementById("path-open-root").addEventListener("click", () => openFolder(""));
+    document.getElementById("path-open-art").addEventListener("click", () => openFolder("art/references"));
+    document.getElementById("path-open-builds").addEventListener("click", () => openFolder("builds"));
+    document.getElementById("path-open-qa").addEventListener("click", () => openFolder("qa/screenshots"));
+    document.getElementById("btn-open-art-dir").addEventListener("click", () => openFolder("art/references"));
+    document.getElementById("btn-refresh-art").addEventListener("click", () => {
+      playPop();
+      fetchArtFiles();
+    });
+
+    [["meta-title", "title"], ["meta-genre", "genre"], ["meta-engine", "engine"], ["meta-target", "targetLaunch"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state.game[key] = e.target.value;
+        if (key === "title") renderTrackingStatus();
+        scheduleSave(false);
+      });
+    });
+
+    document.getElementById("btn-edit-stage").addEventListener("click", () => {
+      playPop();
+      isEditingStage = !isEditingStage;
+      renderStageWorkspace();
+    });
+    document.getElementById("btn-edit-cancel").addEventListener("click", () => {
+      playPop();
+      isEditingStage = false;
+      renderStageWorkspace();
+    });
+    document.getElementById("btn-edit-save").addEventListener("click", () => {
+      playPop();
+      const st = state.stages[viewingStageIndex];
+      const t = document.getElementById("edit-stage-title").value.trim();
+      const g = document.getElementById("edit-stage-goal").value.trim();
+      if (t) st.title = t;
+      if (g) st.goal = g;
+      isEditingStage = false;
+      populateStaticSelects();
+      scheduleSave(true);
+      renderAll();
+    });
+
+    document.getElementById("btn-set-current").addEventListener("click", () => {
+      playPop();
+      state.game.currentStageIndex = viewingStageIndex;
+      if (state.stages[viewingStageIndex].milestoneStatus === "not_started") {
+        state.stages[viewingStageIndex].milestoneStatus = "in_progress";
+      }
+      scheduleSave(true);
+      renderAll();
+    });
+
+    function agreeAndAdvance(advance, originBtn) {
+      playChime();
+      burstConfetti(originBtn);
+      const st = state.stages[viewingStageIndex];
+      st.milestoneStatus = "agreed";
+      st.agreedAt = new Date().toISOString();
+      st.tasks.forEach(t => { if (t.status === "ready_for_review") { t.status = "done"; t.updatedBy = "human"; } });
+      if (advance && state.game.currentStageIndex < state.stages.length - 1) {
+        state.game.currentStageIndex += 1;
+        viewingStageIndex = state.game.currentStageIndex;
+        if (state.stages[viewingStageIndex].milestoneStatus === "not_started") {
+          state.stages[viewingStageIndex].milestoneStatus = "in_progress";
+        }
+        stageRoleFilter = null;
+      }
+      scheduleSave(true);
+      renderAll();
+    }
+
+    document.getElementById("btn-agree-advance").addEventListener("click", (e) => agreeAndAdvance(true, e.currentTarget));
+    document.getElementById("btn-milestone-agree").addEventListener("click", (e) => agreeAndAdvance(true, e.currentTarget));
+    document.getElementById("btn-milestone-return").addEventListener("click", () => {
+      playPop();
+      state.stages[viewingStageIndex].milestoneStatus = "in_progress";
+      scheduleSave(true);
+      renderAll();
+    });
+
+    document.getElementById("btn-clear-role").addEventListener("click", () => {
+      playSwitch();
+      stageRoleFilter = null;
+      renderAll();
+    });
+
+    document.getElementById("form-add-stage-task").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("new-stage-task-text");
+      const text = inp.value.trim();
+      if (!text) return;
+      playPop();
+      state.stages[viewingStageIndex].tasks.push({
+        id: "st-" + Date.now(),
+        roleId: document.getElementById("new-stage-task-role").value,
+        text,
+        status: "todo",
+        updatedBy: "human"
+      });
+      inp.value = "";
+      scheduleSave(true);
+      renderAll();
+    });
+
+    document.getElementById("form-add-todo").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("todo-text");
+      const text = inp.value.trim();
+      if (!text) return;
+      playPop();
+      state.todos.unshift({
+        id: "todo-" + Date.now(),
+        text,
+        roleId: document.getElementById("todo-role").value,
+        stageIndex: Number(document.getElementById("todo-stage").value || 0),
+        priority: document.getElementById("todo-priority").value,
+        status: "todo",
+        updatedBy: "human",
+        createdAt: new Date().toISOString()
+      });
+      inp.value = "";
+      scheduleSave(true);
+      renderAll();
+    });
+
+    [
+      ["build-version", "version"],
+      ["build-path", "folderPath"],
+      ["build-target", "exeOrBatPath"],
+      ["build-url", "url"],
+      ["build-notes", "notes"]
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const lb = state.quickLinks.latestBuild;
+        lb[key] = e.target.value;
+        if (key === "folderPath") lb.path = e.target.value;
+        if (key === "exeOrBatPath") lb.launchTarget = e.target.value;
+        lb.updatedAt = new Date().toISOString();
+        renderHeader();
+        scheduleSave(false);
+      });
+    });
+
+    document.getElementById("custom-project-folder").addEventListener("input", (e) => {
+      state.quickLinks.projectFolder = e.target.value;
+      scheduleSave(false);
+    });
+
+    document.getElementById("form-add-art-link").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.quickLinks.artReferences.push({
+        id: "art-" + Date.now(),
+        label: document.getElementById("art-link-label").value.trim(),
+        urlOrPath: document.getElementById("art-link-url").value.trim(),
+        category: document.getElementById("art-link-cat").value.trim() || "Ref",
+        notes: ""
+      });
+      document.getElementById("art-link-label").value = "";
+      document.getElementById("art-link-url").value = "";
+      scheduleSave(true);
+      renderArtAndLinks();
+    });
+
+    document.getElementById("form-add-playtest").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.playtests.push({
+        id: "pt-" + Date.now(),
+        date: document.getElementById("pt-date").value,
+        buildVersion: document.getElementById("pt-build").value.trim(),
+        rating: Number(document.getElementById("pt-rating").value),
+        feltGreat: document.getElementById("pt-great").value.trim(),
+        feltOff: document.getElementById("pt-off").value.trim(),
+        nextTweak: document.getElementById("pt-tweak").value.trim()
+      });
+      document.getElementById("pt-great").value = "";
+      document.getElementById("pt-off").value = "";
+      document.getElementById("pt-tweak").value = "";
+      scheduleSave(true);
+      renderAll();
+    });
+
+    document.getElementById("form-add-bug").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.bugs.unshift({
+        id: "bug-" + Date.now(),
+        title: document.getElementById("bug-title").value.trim(),
+        severity: document.getElementById("bug-severity").value,
+        status: "open",
+        source: document.getElementById("bug-source").value,
+        buildVersion: state.quickLinks?.latestBuild?.version || "",
+        reproSteps: document.getElementById("bug-repro").value.trim(),
+        screenshotPath: document.getElementById("bug-screenshot").value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      document.getElementById("bug-title").value = "";
+      document.getElementById("bug-repro").value = "";
+      document.getElementById("bug-screenshot").value = "";
+      scheduleSave(true);
+      renderAll();
+    });
+
+    document.getElementById("form-add-decision").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.decisions.push({
+        id: "dec-" + Date.now(),
+        type: document.getElementById("dec-type").value,
+        date: document.getElementById("dec-date").value,
+        title: document.getElementById("dec-title").value.trim(),
+        rationale: document.getElementById("dec-rationale").value.trim(),
+        impact: document.getElementById("dec-impact").value.trim()
+      });
+      document.getElementById("dec-title").value = "";
+      document.getElementById("dec-rationale").value = "";
+      document.getElementById("dec-impact").value = "";
+      scheduleSave(true);
+      renderDecisions();
+    });
+
+    [["kpi-wishlists", "wishlists"], ["kpi-players", "demoPlayers"], ["kpi-session", "avgSessionMin"], ["kpi-retention", "retentionD1Pct"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state.launchChecklist.kpis[key] = Number(e.target.value || 0);
+        scheduleSave(false);
+      });
+    });
+
+    document.getElementById("form-add-launch-item").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.launchChecklist.items.push({
+        id: "lc-" + Date.now(),
+        category: document.getElementById("lc-cat").value,
+        text: document.getElementById("lc-text").value.trim(),
+        status: "todo",
+        updatedBy: "human"
+      });
+      document.getElementById("lc-text").value = "";
+      scheduleSave(true);
+      renderLaunchAndBudget();
+    });
+
+    document.getElementById("form-add-contact").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.launchChecklist.contacts.push({
+        id: "ct-" + Date.now(),
+        name: document.getElementById("ct-name").value.trim(),
+        channel: document.getElementById("ct-channel").value.trim(),
+        status: document.getElementById("ct-status").value,
+        notes: document.getElementById("ct-notes").value.trim()
+      });
+      document.getElementById("ct-name").value = "";
+      document.getElementById("ct-channel").value = "";
+      document.getElementById("ct-notes").value = "";
+      scheduleSave(true);
+      renderLaunchAndBudget();
+    });
+
+    document.getElementById("budget-ceiling").addEventListener("input", (e) => {
+      state.budget.ceilingUsd = Number(e.target.value || 0);
+      scheduleSave(false);
+      renderLaunchAndBudget();
+    });
+
+    document.getElementById("form-add-budget").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playPop();
+      state.budget.entries.push({
+        id: "bud-" + Date.now(),
+        date: todayISO(),
+        category: document.getElementById("bud-cat").value,
+        description: document.getElementById("bud-desc").value.trim(),
+        amountUsd: Number(document.getElementById("bud-amount").value || 0),
+        status: document.getElementById("bud-status").value
+      });
+      document.getElementById("bud-desc").value = "";
+      document.getElementById("bud-amount").value = "";
+      scheduleSave(true);
+      renderLaunchAndBudget();
+    });
+
+    document.getElementById("btn-ai-inbox").addEventListener("click", openInboxModal);
+    document.getElementById("btn-header-open-docs").addEventListener("click", () => openFolder("docs"));
+    document.getElementById("btn-docs-open-folder").addEventListener("click", () => openFolder("docs"));
+    document.getElementById("btn-header-new-doc").addEventListener("click", () => {
+      switchTab("art");
+      setTimeout(() => document.getElementById("new-doc-label").focus(), 50);
+    });
+
+    document.getElementById("form-add-doc").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const label = document.getElementById("new-doc-label").value.trim();
+      let filename = document.getElementById("new-doc-file").value.trim().replace(/^[\\/]+/, "");
+      if (!label || !filename) return;
+      if (!/\.(md|txt)$/i.test(filename)) filename += ".md";
+      const relPath = filename.startsWith("docs/") ? filename : `docs/${filename}`;
+      const category = document.getElementById("new-doc-cat").value.trim() || "Design";
+      const icon = document.getElementById("new-doc-icon").value.trim() || "📝";
+      const starter = `# ${label}\n\n> Created in Solo Game Studio Workbench.\n\n## Overview\n- \n`;
+
+      const res = await fetch("/api/doc", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: relPath, content: starter, createIfMissing: true })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Could not create doc");
+        return;
+      }
+
+      if (!Array.isArray(state.quickLinks.documents)) state.quickLinks.documents = [];
+      const newDoc = { id: "doc-" + Date.now(), label, icon, relPath, category, pinned: true };
+      state.quickLinks.documents.push(newDoc);
+      document.getElementById("new-doc-label").value = "";
+      document.getElementById("new-doc-file").value = "";
+      scheduleSave(true);
+      await fetchInbox();
+      renderHeaderDocs();
+      renderStudioDocsManager();
+      openDocEditor(newDoc);
+    });
+
+    // Doc Editor Modal events
+    document.querySelectorAll(".doc-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playSwitch();
+        docViewMode = btn.dataset.mode;
+        applyDocViewMode();
+      });
+    });
+    document.getElementById("doc-editor-textarea").addEventListener("input", (e) => {
+      docDirty = true;
+      document.getElementById("doc-editor-status").textContent = "Unsaved edits...";
+      if (docViewMode !== "edit") {
+        document.getElementById("doc-editor-preview").innerHTML = renderMarkdownSafe(e.target.value);
+      }
+    });
+    document.getElementById("doc-editor-textarea").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveActiveDoc();
+      }
+    });
+    document.getElementById("btn-doc-save").addEventListener("click", saveActiveDoc);
+    document.getElementById("btn-doc-external").addEventListener("click", () => {
+      if (activeDoc) openDocExternal(activeDoc.relPath);
+    });
+    document.getElementById("btn-doc-copy-ping").addEventListener("click", () => {
+      copyAiSyncPing(activeDoc ? activeDoc.relPath : null);
+    });
+    function closeDocEditor() {
+      document.getElementById("doc-editor-modal").classList.add("hidden");
+      activeDoc = null;
+      docDirty = false;
+    }
+    document.getElementById("btn-doc-close").addEventListener("click", () => { playPop(); closeDocEditor(); });
+    document.getElementById("doc-editor-modal").addEventListener("click", (e) => {
+      if (e.target.id === "doc-editor-modal") closeDocEditor();
+    });
+
+    // Inbox Modal events
+    document.getElementById("btn-inbox-close").addEventListener("click", () => {
+      playPop();
+      document.getElementById("inbox-modal").classList.add("hidden");
+    });
+    document.getElementById("inbox-modal").addEventListener("click", (e) => {
+      if (e.target.id === "inbox-modal") document.getElementById("inbox-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-inbox-ack-all").addEventListener("click", () => ackInbox({ all: true }));
+    document.getElementById("btn-inbox-copy-ping").addEventListener("click", () => copyAiSyncPing(null));
+
+    // Install & Onboarding Modal events
+    document.getElementById("btn-untracked-status").addEventListener("click", () => openInstallModal("new"));
+    document.getElementById("btn-install-new").addEventListener("click", () => openInstallModal("new"));
+    document.getElementById("btn-install-existing").addEventListener("click", () => openInstallModal("existing"));
+    document.getElementById("btn-header-install").addEventListener("click", () => openInstallModal("existing"));
+    document.querySelectorAll(".install-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playSwitch();
+        setInstallMode(btn.dataset.installMode);
+      });
+    });
+    document.getElementById("new-proj-name").addEventListener("input", updateNewProjectPreview);
+    document.getElementById("new-proj-parent").addEventListener("input", updateNewProjectPreview);
+    document.getElementById("btn-pick-new-parent").addEventListener("click", async () => {
+      playPop();
+      const btn = document.getElementById("btn-pick-new-parent");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/pick-folder", { method: "POST" });
+        const data = await res.json();
+        if (!data.ok) { showToast(data.error || "Picker unavailable"); return; }
+        if (!data.cancelled && data.path) {
+          document.getElementById("new-proj-parent").value = data.path;
+          updateNewProjectPreview();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById("btn-run-create-new").addEventListener("click", (e) => runCreateNewProject(e.currentTarget));
+    document.getElementById("btn-copy-new-prompt").addEventListener("click", async () => {
+      const text = document.getElementById("onboard-prompt-new").textContent.trim();
+      const ok = await copyTextSafe(text);
+      if (ok) { playChime(); showToast("Copied New-Project prompt!"); }
+    });
+    document.getElementById("btn-install-close").addEventListener("click", () => {
+      playPop();
+      document.getElementById("install-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-pick-folder").addEventListener("click", async () => {
+      playPop();
+      const btn = document.getElementById("btn-pick-folder");
+      btn.disabled = true;
+      btn.textContent = "Opening picker...";
+      try {
+        const res = await fetch("/api/pick-folder", { method: "POST" });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Folder picker unavailable; paste path manually.");
+          return;
+        }
+        if (!data.cancelled && data.path) {
+          document.getElementById("install-target-folder").value = data.path;
+        }
+      } catch (err) {
+        showToast("Picker error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📁 Browse Folder...";
+      }
+    });
+    document.getElementById("btn-run-auto-install").addEventListener("click", (e) => runAutoInstall(e.currentTarget));
+    document.getElementById("btn-back-to-template").addEventListener("click", () => switchActiveProject(""));
+    document.getElementById("install-modal").addEventListener("click", (e) => {
+      if (e.target.id === "install-modal") document.getElementById("install-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-copy-onboard-prompt").addEventListener("click", async () => {
+      const promptText = document.getElementById("onboard-prompt-text").textContent.trim();
+      const ok = await copyTextSafe(promptText);
+      if (ok) {
+        playChime();
+        showToast("Copied onboarding prompt! Paste it into your new AI thread.");
+      } else {
+        showToast("Could not access clipboard automatically.");
+      }
+    });
+    document.getElementById("btn-toggle-project-linked").addEventListener("click", (e) => {
+      const currentlyTracked = isProjectTracked();
+      if (currentlyTracked) {
+        playPop();
+        state.game.projectLinked = false;
+        if ((state.game.title || "").trim() !== "Untitled Indie Project") {
+          state.game.title = "Untitled Indie Project";
+        }
+      } else {
+        playChime();
+        burstConfetti(e.currentTarget);
+        state.game.projectLinked = true;
+      }
+      scheduleSave(true);
+      renderHeader();
+    });
+
+    document.getElementById("lightbox-close").addEventListener("click", () => {
+      playPop();
+      document.getElementById("lightbox").classList.add("hidden");
+    });
+    document.getElementById("lightbox").addEventListener("click", (e) => {
+      if (e.target.id === "lightbox") document.getElementById("lightbox").classList.add("hidden");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("lightbox").classList.add("hidden");
+        document.getElementById("inbox-modal").classList.add("hidden");
+        document.getElementById("install-modal").classList.add("hidden");
+        closeDocEditor();
+      }
+    });
+
+    (async function init() {
+      initPreferences();
+      await fetchState(true);
+      populateStaticSelects();
+      await fetchInbox();
+      await fetchArtFiles();
+      await fetchBuildTargets();
+      connectSSE();
+    })();
+  </script>
+</body>
+</html>

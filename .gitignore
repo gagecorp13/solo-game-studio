@@ -1,0 +1,6 @@
+# Solo Game Studio Workbench temporary atomic-write files
+studio/*.tmp
+
+# OS junk
+.DS_Store
+Thumbs.db
