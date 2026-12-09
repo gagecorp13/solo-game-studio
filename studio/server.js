@@ -213,7 +213,7 @@ function browseDirectories(requestedPath) {
 
   const home = os.homedir();
   const shortcutCandidates = [
-    { label: "Scratch", path: path.dirname(TEMPLATE_ROOT) },
+    { label: path.basename(path.dirname(TEMPLATE_ROOT)) || "Projects", path: path.dirname(TEMPLATE_ROOT) },
     { label: "Home", path: home },
     { label: "Desktop", path: path.join(home, "Desktop") },
     { label: "Documents", path: path.join(home, "Documents") }
