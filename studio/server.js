@@ -158,15 +158,6 @@ function launchExecutableOrScript(resolvedPath) {
 }
 
 function openUrlInBrowser(url) {
-  if (process.platform === "win32") {
-    const child = spawn("cmd.exe", ["/c", "start", '""', url], {
-      shell: false,
-      detached: true,
-      stdio: "ignore"
-    });
-    child.unref();
-    return;
-  }
   openWithOS(url);
 }
 
@@ -308,6 +299,7 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
 
   // Always copy uniquely-named studio engine & rule files
   const alwaysCopy = [
+    ["studio/package.json", path.join(TEMPLATE_STUDIO_DIR, "package.json"), path.join(targetRoot, "studio", "package.json")],
     ["studio/server.js", path.join(TEMPLATE_STUDIO_DIR, "server.js"), path.join(targetRoot, "studio", "server.js")],
     ["studio/dashboard.html", path.join(TEMPLATE_STUDIO_DIR, "dashboard.html"), path.join(targetRoot, "studio", "dashboard.html")],
     ["studio/AGENT_POINTER_SNIPPET.md", path.join(TEMPLATE_STUDIO_DIR, "AGENT_POINTER_SNIPPET.md"), path.join(targetRoot, "studio", "AGENT_POINTER_SNIPPET.md")],
@@ -319,6 +311,11 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
       fs.copyFileSync(src, dst);
       copied.push(rel);
     }
+  }
+  const studioPkgDst = path.join(targetRoot, "studio", "package.json");
+  if (!fs.existsSync(studioPkgDst)) {
+    fs.writeFileSync(studioPkgDst, JSON.stringify({ private: true, type: "commonjs" }, null, 2) + "\n", "utf8");
+    copied.push("studio/package.json");
   }
 
   // Copy launchers only if missing
@@ -466,6 +463,7 @@ function createNewProject({
   ensureDir(path.join("qa", "screenshots"));
 
   const copyPairs = [
+    ["studio/package.json", path.join(TEMPLATE_STUDIO_DIR, "package.json"), path.join(targetRoot, "studio", "package.json")],
     ["studio/server.js", path.join(TEMPLATE_STUDIO_DIR, "server.js"), path.join(targetRoot, "studio", "server.js")],
     ["studio/dashboard.html", path.join(TEMPLATE_STUDIO_DIR, "dashboard.html"), path.join(targetRoot, "studio", "dashboard.html")],
     ["studio/AGENT_POINTER_SNIPPET.md", path.join(TEMPLATE_STUDIO_DIR, "AGENT_POINTER_SNIPPET.md"), path.join(targetRoot, "studio", "AGENT_POINTER_SNIPPET.md")],
@@ -484,6 +482,11 @@ function createNewProject({
       fs.copyFileSync(src, dst);
       created.push(rel);
     }
+  }
+  const studioPkgDst = path.join(targetRoot, "studio", "package.json");
+  if (!fs.existsSync(studioPkgDst)) {
+    fs.writeFileSync(studioPkgDst, JSON.stringify({ private: true, type: "commonjs" }, null, 2) + "\n", "utf8");
+    created.push("studio/package.json");
   }
 
   fs.writeFileSync(path.join(targetRoot, "studio", "ai-inbox.json"), JSON.stringify({
