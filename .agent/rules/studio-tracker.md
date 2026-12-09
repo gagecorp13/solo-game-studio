@@ -23,9 +23,10 @@ When onboarding a new or existing repository:
 1. **Never overwrite** existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or existing `docs/*.md` files.
 2. **Merge AI pointer safely:** Append the short block from `studio/AGENT_POINTER_SNIPPET.md` to any existing `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` (if not already present). Only create `AGENTS.md` if none of those files exist yet.
 3. **Link the game:** Set `game.projectLinked: true` and populate `game.title`, `genre`, `engine`, `targetLaunch`, and `currentStageIndex`.
-4. **Discover builds:** Scan for existing executables/scripts (`.exe`, `.bat`, `.cmd`, WebGL URLs) and update `quickLinks.latestBuild` (`version`, `folderPath`, `exeOrBatPath`, `launchTarget`, `url`, `updatedAt`, `notes`, `history`).
-5. **Map docs without clobbering:** Point `quickLinks.documents` to the repo's existing `.md` docs first; only create missing starter docs under `docs/` (and copy snapshots to `studio/.doc-snapshots/`) without overwriting existing files.
-6. **Preserve 8 stages:** Keep all 8 stage objects (`stage-1`..`stage-8`) intact and mark already-completed historical items `"status": "ready_for_review"` for human sign-off.
+4. **Wire project folders:** Inspect where the repo already stores reference art/concepts, docs, builds, and QA screenshots, and update `quickLinks.folders` (`artReferences`, `docs`, `builds`, `qaScreenshots`) plus `quickLinks.artReferences` to match so all workbench buttons and galleries point to the real folders.
+5. **Discover builds:** Scan for existing executables/scripts (`.exe`, `.bat`, `.cmd`, WebGL URLs) and update `quickLinks.latestBuild` (`version`, `folderPath`, `exeOrBatPath`, `launchTarget`, `url`, `updatedAt`, `notes`, `history`).
+6. **Map docs without clobbering:** Point `quickLinks.documents` to the repo's existing `.md` docs first; only create missing starter docs under the configured docs folder (and copy snapshots to `studio/.doc-snapshots/`) without overwriting existing files.
+7. **Preserve 8 stages:** Keep all 8 stage objects (`stage-1`..`stage-8`) intact and mark already-completed historical items `"status": "ready_for_review"` for human sign-off.
 
 ## 4. Ongoing Updates
 - Update root `updatedAt` (ISO-8601) whenever modifying `studio/game-tracker.json`.

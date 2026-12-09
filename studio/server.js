@@ -14,6 +14,45 @@ const MAX_BODY_BYTES = 5 * 1024 * 1024;
 
 let activeRoot = TEMPLATE_ROOT;
 
+const DEFAULT_FOLDERS = {
+  artReferences: "art/references",
+  docs: "docs",
+  builds: "builds",
+  qaScreenshots: "qa/screenshots"
+};
+
+function normalizeRelFolder(val, fallback) {
+  if (typeof val !== "string") return fallback;
+  let cleaned = val.trim().replace(/\\/g, "/");
+  if (!cleaned || cleaned.includes("\0")) return fallback;
+  cleaned = cleaned.replace(/^\.\/+/, "").replace(/^\/+/, "").replace(/\/+$/, "");
+  if (!cleaned || cleaned === ".") return fallback;
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.some(p => p === "..")) return fallback;
+  return parts.join("/");
+}
+
+function normalizeFolderConfig(raw = {}, fallbacks = DEFAULT_FOLDERS) {
+  return {
+    artReferences: normalizeRelFolder(raw?.artReferences, fallbacks.artReferences),
+    docs: normalizeRelFolder(raw?.docs, fallbacks.docs),
+    builds: normalizeRelFolder(raw?.builds, fallbacks.builds),
+    qaScreenshots: normalizeRelFolder(raw?.qaScreenshots, fallbacks.qaScreenshots)
+  };
+}
+
+function getConfiguredFolders(stateOverride) {
+  let s = stateOverride;
+  if (!s) {
+    try {
+      s = readTracker().state;
+    } catch {
+      s = null;
+    }
+  }
+  return normalizeFolderConfig(s?.quickLinks?.folders || {});
+}
+
 function getStudioDir() {
   return path.join(activeRoot, "studio");
 }
@@ -27,7 +66,8 @@ function getSnapshotDir() {
   return path.join(getStudioDir(), ".doc-snapshots");
 }
 function getDocsDir() {
-  return path.join(activeRoot, "docs");
+  const docsRel = getConfiguredFolders().docs;
+  return resolveSafePath(docsRel) || path.join(activeRoot, "docs");
 }
 function getDashboardPath() {
   const localDash = path.join(getStudioDir(), "dashboard.html");
@@ -61,6 +101,15 @@ function resolveSafePath(targetPath) {
     : path.isAbsolute(trimmed)
       ? path.resolve(trimmed)
       : path.resolve(activeRoot, trimmed);
+
+  if (process.platform === "win32") {
+    const cLow = candidate.toLowerCase();
+    const rLow = activeRoot.toLowerCase();
+    if (cLow === rLow || cLow.startsWith(rLow + path.sep.toLowerCase())) {
+      return candidate;
+    }
+    return null;
+  }
 
   if (candidate === activeRoot || candidate.startsWith(activeRoot + path.sep)) {
     return candidate;
@@ -107,12 +156,27 @@ function readRequestBody(req) {
 
 function openWithOS(target) {
   if (process.platform === "win32") {
-    const child = spawn("explorer.exe", [target], {
-      shell: false,
-      detached: true,
-      stdio: "ignore"
+    const ps = spawn(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", "Start-Process -FilePath $env:STUDIO_OPEN_TARGET"],
+      {
+        shell: false,
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+        env: { ...process.env, STUDIO_OPEN_TARGET: target }
+      }
+    );
+    ps.on("error", () => {
+      const fb = spawn("explorer.exe", [target], {
+        shell: false,
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+      });
+      fb.unref();
     });
-    child.unref();
+    ps.unref();
     return;
   }
   const cmd = process.platform === "darwin" ? "open" : "xdg-open";
@@ -274,7 +338,149 @@ function listSiblingProjects() {
   };
 }
 
-function installToProject({ targetFolder, includeStarterDocs = true, updateGitignore = true, switchAfterInstall = true }) {
+function detectProjectFolders(requestedPath) {
+  const targetRoot = typeof requestedPath === "string" && requestedPath.trim()
+    ? path.resolve(requestedPath.trim())
+    : activeRoot;
+
+  if (!fs.existsSync(targetRoot) || !fs.statSync(targetRoot).isDirectory()) {
+    return { status: 404, payload: { ok: false, error: `Folder does not exist: ${targetRoot}` } };
+  }
+
+  const skipDirs = new Set([
+    "node_modules", ".git", ".next", ".nuxt", ".svelte-kit", ".cache", ".vite",
+    ".godot", ".import", "library", "temp", "obj", "bin", "__pycache__", "studio", ".agent"
+  ]);
+
+  const folderStats = [];
+
+  function walk(dir, depth) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    let imgCount = 0;
+    let mdCount = 0;
+    let buildCount = 0;
+    const subdirs = [];
+
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (!skipDirs.has(entry.name.toLowerCase()) && !entry.name.startsWith(".")) {
+          subdirs.push(path.join(dir, entry.name));
+        }
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase();
+        if (ART_EXTS.has(ext)) imgCount++;
+        if (DOC_EXTS.has(ext)) mdCount++;
+        if (BUILD_LAUNCH_EXTS.has(ext) && entry.name.toLowerCase() !== "index.html") buildCount++;
+      }
+    }
+
+    const relPath = path.relative(targetRoot, dir).replace(/\\/g, "/");
+    if (relPath) {
+      folderStats.push({ relPath, imgCount, mdCount, buildCount });
+    }
+
+    if (depth < 3) {
+      for (const sd of subdirs) walk(sd, depth + 1);
+    }
+  }
+
+  walk(targetRoot, 0);
+
+  const artCandidates = [];
+  const docsCandidates = [];
+  const buildsCandidates = [];
+  const qaCandidates = [];
+
+  for (const st of folderStats) {
+    const low = st.relPath.toLowerCase();
+    const parts = low.split("/");
+    const leaf = parts[parts.length - 1];
+
+    // Art & reference candidates
+    let artNameScore = 0;
+    if (/ref|concept|moodboard/i.test(low)) artNameScore += 45;
+    if (/art|mockup|visual|sprite|texture|illust/i.test(low)) artNameScore += 30;
+    if (low === "art/references") artNameScore += 25;
+    if (parts[0] === "dist" || parts[0] === "build" || parts[0] === "builds" || leaf === "assets") artNameScore -= 30;
+    if (st.imgCount > 0 || artNameScore >= 30) {
+      const score = (st.imgCount > 0 ? 100 + Math.min(st.imgCount, 50) : 0) + artNameScore;
+      artCandidates.push({ relPath: st.relPath, imgCount: st.imgCount, score });
+    }
+
+    // Docs candidates
+    let docNameScore = 0;
+    if (leaf === "docs" || leaf === "doc") docNameScore += 100;
+    else if (leaf === "documentation" || leaf === "gdd" || leaf === "design" || leaf === "wiki") docNameScore += 70;
+    if (parts.includes("docs") || parts.includes("doc")) docNameScore += 20;
+    if (st.mdCount > 0 || docNameScore > 0) {
+      const score = docNameScore + (st.mdCount > 0 ? 40 + Math.min(st.mdCount, 30) : 0) - (parts.length - 1) * 15;
+      docsCandidates.push({ relPath: st.relPath, mdCount: st.mdCount, score });
+    }
+
+    // Builds candidates
+    let buildNameScore = 0;
+    if (["builds", "build", "dist", "exports", "export", "release", "releases", "out"].includes(leaf)) buildNameScore += 80;
+    if (leaf === "builds") buildNameScore += 15;
+    if (st.buildCount > 0 || buildNameScore > 0) {
+      const score = buildNameScore + (st.buildCount > 0 ? 60 + Math.min(st.buildCount, 20) : 0) - (parts.length - 1) * 10;
+      buildsCandidates.push({ relPath: st.relPath, buildCount: st.buildCount, score });
+    }
+
+    // QA candidates
+    let qaScore = 0;
+    if (low === "qa/screenshots") qaScore = 100;
+    else if (leaf === "screenshots" || leaf === "qa" || leaf === "playtests") qaScore = 75;
+    if (qaScore > 0) {
+      qaCandidates.push({ relPath: st.relPath, score: qaScore });
+    }
+  }
+
+  artCandidates.sort((a, b) => b.score - a.score || b.imgCount - a.imgCount || a.relPath.localeCompare(b.relPath));
+  docsCandidates.sort((a, b) => b.score - a.score || b.mdCount - a.mdCount || a.relPath.localeCompare(b.relPath));
+  buildsCandidates.sort((a, b) => b.score - a.score || b.buildCount - a.buildCount || a.relPath.localeCompare(b.relPath));
+  qaCandidates.sort((a, b) => b.score - a.score || a.relPath.localeCompare(b.relPath));
+
+  // Ignore empty default art/references scaffold if other real image folders exist
+  const nonEmptyArt = artCandidates.filter(c => c.imgCount > 0);
+  const topArt = (nonEmptyArt[0] || artCandidates[0])?.relPath || DEFAULT_FOLDERS.artReferences;
+  const topDocs = docsCandidates[0]?.relPath || DEFAULT_FOLDERS.docs;
+  const topBuilds = buildsCandidates[0]?.relPath || DEFAULT_FOLDERS.builds;
+  const topQa = qaCandidates[0]?.relPath || DEFAULT_FOLDERS.qaScreenshots;
+
+  const extraArtFolders = nonEmptyArt
+    .map(c => c.relPath)
+    .filter(p => p !== topArt && !/^public$|^dist(\/|$)/i.test(p))
+    .slice(0, 6);
+
+  return {
+    status: 200,
+    payload: {
+      ok: true,
+      targetRoot,
+      detected: {
+        artReferences: topArt,
+        docs: topDocs,
+        builds: topBuilds,
+        qaScreenshots: topQa
+      },
+      extraArtFolders,
+      candidates: {
+        artReferences: artCandidates.slice(0, 8).map(({ relPath, imgCount }) => ({ relPath, imgCount })),
+        docs: docsCandidates.slice(0, 8).map(({ relPath, mdCount }) => ({ relPath, mdCount })),
+        builds: buildsCandidates.slice(0, 8).map(({ relPath, buildCount }) => ({ relPath, buildCount })),
+        qaScreenshots: qaCandidates.slice(0, 6).map(({ relPath }) => ({ relPath }))
+      }
+    }
+  };
+}
+
+function installToProject({ targetFolder, includeStarterDocs = true, updateGitignore = true, switchAfterInstall = true, folders = null }) {
   if (typeof targetFolder !== "string" || !targetFolder.trim()) {
     return { status: 400, payload: { ok: false, error: "Please select or enter a target project folder." } };
   }
@@ -286,6 +492,10 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
     return { status: 400, payload: { ok: false, error: "Select a different game project folder (not the template folder itself)." } };
   }
 
+  const detectedRes = detectProjectFolders(targetRoot);
+  const fallbackDetected = detectedRes.status === 200 ? detectedRes.payload.detected : DEFAULT_FOLDERS;
+  const resolvedFolders = normalizeFolderConfig(folders || {}, fallbackDetected);
+
   const copied = [];
   const skipped = [];
 
@@ -293,9 +503,12 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
   ensureDir("studio");
   ensureDir(path.join("studio", ".doc-snapshots"));
   ensureDir(path.join(".agent", "rules"));
-  ensureDir(path.join("art", "references"));
-  ensureDir("builds");
-  ensureDir(path.join("qa", "screenshots"));
+  ensureDir(resolvedFolders.artReferences);
+  if (includeStarterDocs || fs.existsSync(path.join(targetRoot, resolvedFolders.docs))) {
+    ensureDir(resolvedFolders.docs);
+  }
+  ensureDir(resolvedFolders.builds);
+  ensureDir(resolvedFolders.qaScreenshots);
 
   // Always copy uniquely-named studio engine & rule files
   const alwaysCopy = [
@@ -344,40 +557,86 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
     copied.push("studio/ai-inbox.json");
   }
 
-  // Copy studio/game-tracker.json only if missing, pre-linked to target folder name
+  // Copy studio/game-tracker.json if missing, or non-destructively update quickLinks.folders if present
   const trackerSrc = path.join(TEMPLATE_STUDIO_DIR, "game-tracker.json");
   const trackerDst = path.join(targetRoot, "studio", "game-tracker.json");
   if (fs.existsSync(trackerDst)) {
-    skipped.push("studio/game-tracker.json (already exists)");
+    try {
+      const existingTracker = JSON.parse(fs.readFileSync(trackerDst, "utf8"));
+      existingTracker.quickLinks = existingTracker.quickLinks || {};
+      existingTracker.quickLinks.folders = {
+        ...(existingTracker.quickLinks.folders || {}),
+        ...resolvedFolders
+      };
+      existingTracker.updatedAt = new Date().toISOString();
+      fs.writeFileSync(trackerDst, JSON.stringify(existingTracker, null, 2) + "\n", "utf8");
+      copied.push("studio/game-tracker.json (wired folder paths)");
+    } catch {
+      skipped.push("studio/game-tracker.json (already exists)");
+    }
   } else if (fs.existsSync(trackerSrc)) {
     const templateState = JSON.parse(fs.readFileSync(trackerSrc, "utf8"));
     templateState.updatedAt = new Date().toISOString();
     templateState.game = templateState.game || {};
     templateState.game.projectLinked = true;
     templateState.game.title = path.basename(targetRoot);
+    templateState.quickLinks = templateState.quickLinks || {};
+    templateState.quickLinks.folders = { ...resolvedFolders };
+    if (templateState.quickLinks.latestBuild) {
+      templateState.quickLinks.latestBuild.folderPath = resolvedFolders.builds;
+      templateState.quickLinks.latestBuild.path = resolvedFolders.builds;
+      if (templateState.quickLinks.latestBuild.exeOrBatPath === "builds/test-game.bat") {
+        templateState.quickLinks.latestBuild.exeOrBatPath = "";
+        templateState.quickLinks.latestBuild.launchTarget = "";
+      }
+    }
+    if (Array.isArray(templateState.quickLinks.artReferences)) {
+      const ref0 = templateState.quickLinks.artReferences.find(r => r.id === "art-ref-1");
+      if (ref0) ref0.urlOrPath = resolvedFolders.artReferences;
+      const extras = detectedRes.status === 200 ? (detectedRes.payload.extraArtFolders || []) : [];
+      extras.forEach((extraPath, idx) => {
+        if (!templateState.quickLinks.artReferences.some(r => r.urlOrPath === extraPath)) {
+          templateState.quickLinks.artReferences.push({
+            id: `art-ref-detected-${idx + 1}`,
+            label: `Detected Art: ${extraPath}`,
+            urlOrPath: extraPath,
+            category: "Folder",
+            notes: "Auto-detected image folder during Studio Workbench install."
+          });
+        }
+      });
+    }
+    if (Array.isArray(templateState.quickLinks.documents)) {
+      templateState.quickLinks.documents.forEach(doc => {
+        if (typeof doc.relPath === "string" && doc.relPath.startsWith("docs/")) {
+          doc.relPath = `${resolvedFolders.docs}/${doc.relPath.slice(5)}`;
+        }
+      });
+    }
     fs.writeFileSync(trackerDst, JSON.stringify(templateState, null, 2) + "\n", "utf8");
     copied.push("studio/game-tracker.json");
   }
 
   // Non-destructively copy missing starter docs + seed snapshots
   if (includeStarterDocs) {
-    ensureDir("docs");
+    ensureDir(resolvedFolders.docs);
     const tmplDocsDir = path.join(TEMPLATE_ROOT, "docs");
+    const docsSnapPrefix = resolvedFolders.docs.replace(/[\\/]/g, "__");
     if (fs.existsSync(tmplDocsDir)) {
       const files = fs.readdirSync(tmplDocsDir).filter(f => f.endsWith(".md"));
       for (const file of files) {
         const srcDoc = path.join(tmplDocsDir, file);
-        const dstDoc = path.join(targetRoot, "docs", file);
-        const snapDst = path.join(targetRoot, "studio", ".doc-snapshots", `docs__${file}`);
+        const dstDoc = path.join(targetRoot, resolvedFolders.docs, file);
+        const snapDst = path.join(targetRoot, "studio", ".doc-snapshots", `${docsSnapPrefix}__${file}`);
         if (fs.existsSync(dstDoc)) {
-          skipped.push(`docs/${file} (already exists)`);
+          skipped.push(`${resolvedFolders.docs}/${file} (already exists)`);
           if (!fs.existsSync(snapDst)) {
             fs.copyFileSync(dstDoc, snapDst);
           }
         } else {
           fs.copyFileSync(srcDoc, dstDoc);
           fs.copyFileSync(srcDoc, snapDst);
-          copied.push(`docs/${file}`);
+          copied.push(`${resolvedFolders.docs}/${file}`);
         }
       }
     }
@@ -411,6 +670,7 @@ function installToProject({ targetFolder, includeStarterDocs = true, updateGitig
     payload: {
       ok: true,
       targetFolder: targetRoot,
+      folders: resolvedFolders,
       copied,
       skipped,
       gitignoreUpdated,
@@ -426,7 +686,8 @@ function createNewProject({
   engine = "Godot / Unity",
   initGit = true,
   createAgentPointers = true,
-  switchAfterInstall = true
+  switchAfterInstall = true,
+  folders = null
 }) {
   const cleanName = typeof projectName === "string" ? projectName.trim() : "";
   if (!cleanName) {
@@ -452,15 +713,16 @@ function createNewProject({
     };
   }
 
+  const resolvedFolders = normalizeFolderConfig(folders || {}, DEFAULT_FOLDERS);
   const created = [];
   const ensureDir = (rel) => fs.mkdirSync(path.join(targetRoot, rel), { recursive: true });
   ensureDir("studio");
   ensureDir(path.join("studio", ".doc-snapshots"));
   ensureDir(path.join(".agent", "rules"));
-  ensureDir("docs");
-  ensureDir(path.join("art", "references"));
-  ensureDir("builds");
-  ensureDir(path.join("qa", "screenshots"));
+  ensureDir(resolvedFolders.docs);
+  ensureDir(resolvedFolders.artReferences);
+  ensureDir(resolvedFolders.builds);
+  ensureDir(resolvedFolders.qaScreenshots);
 
   const copyPairs = [
     ["studio/package.json", path.join(TEMPLATE_STUDIO_DIR, "package.json"), path.join(targetRoot, "studio", "package.json")],
@@ -471,10 +733,10 @@ function createNewProject({
     ["start-dashboard.bat", path.join(TEMPLATE_ROOT, "start-dashboard.bat"), path.join(targetRoot, "start-dashboard.bat")],
     ["start-dashboard.sh", path.join(TEMPLATE_ROOT, "start-dashboard.sh"), path.join(targetRoot, "start-dashboard.sh")],
     ["start-dashboard.command", path.join(TEMPLATE_ROOT, "start-dashboard.command"), path.join(targetRoot, "start-dashboard.command")],
-    ["builds/test-game.bat", path.join(TEMPLATE_ROOT, "builds", "test-game.bat"), path.join(targetRoot, "builds", "test-game.bat")],
-    ["builds/README.md", path.join(TEMPLATE_ROOT, "builds", "README.md"), path.join(targetRoot, "builds", "README.md")],
-    ["art/references/README.md", path.join(TEMPLATE_ROOT, "art", "references", "README.md"), path.join(targetRoot, "art", "references", "README.md")],
-    ["qa/screenshots/README.md", path.join(TEMPLATE_ROOT, "qa", "screenshots", "README.md"), path.join(targetRoot, "qa", "screenshots", "README.md")]
+    [`${resolvedFolders.builds}/test-game.bat`, path.join(TEMPLATE_ROOT, "builds", "test-game.bat"), path.join(targetRoot, resolvedFolders.builds, "test-game.bat")],
+    [`${resolvedFolders.builds}/README.md`, path.join(TEMPLATE_ROOT, "builds", "README.md"), path.join(targetRoot, resolvedFolders.builds, "README.md")],
+    [`${resolvedFolders.artReferences}/README.md`, path.join(TEMPLATE_ROOT, "art", "references", "README.md"), path.join(targetRoot, resolvedFolders.artReferences, "README.md")],
+    [`${resolvedFolders.qaScreenshots}/README.md`, path.join(TEMPLATE_ROOT, "qa", "screenshots", "README.md"), path.join(targetRoot, resolvedFolders.qaScreenshots, "README.md")]
   ];
 
   for (const [rel, src, dst] of copyPairs) {
@@ -505,10 +767,30 @@ function createNewProject({
   trackerState.game.genre = (genre || "Action / Puzzle").trim();
   trackerState.game.engine = (engine || "Godot / Unity").trim();
   trackerState.game.currentStageIndex = 0;
+  trackerState.quickLinks = trackerState.quickLinks || {};
+  trackerState.quickLinks.folders = { ...resolvedFolders };
+  if (trackerState.quickLinks.latestBuild) {
+    trackerState.quickLinks.latestBuild.folderPath = resolvedFolders.builds;
+    trackerState.quickLinks.latestBuild.path = resolvedFolders.builds;
+    trackerState.quickLinks.latestBuild.exeOrBatPath = `${resolvedFolders.builds}/test-game.bat`;
+    trackerState.quickLinks.latestBuild.launchTarget = `${resolvedFolders.builds}/test-game.bat`;
+  }
+  if (Array.isArray(trackerState.quickLinks.artReferences)) {
+    const ref0 = trackerState.quickLinks.artReferences.find(r => r.id === "art-ref-1");
+    if (ref0) ref0.urlOrPath = resolvedFolders.artReferences;
+  }
+  if (Array.isArray(trackerState.quickLinks.documents)) {
+    trackerState.quickLinks.documents.forEach(doc => {
+      if (typeof doc.relPath === "string" && doc.relPath.startsWith("docs/")) {
+        doc.relPath = `${resolvedFolders.docs}/${doc.relPath.slice(5)}`;
+      }
+    });
+  }
   fs.writeFileSync(path.join(targetRoot, "studio", "game-tracker.json"), JSON.stringify(trackerState, null, 2) + "\n", "utf8");
   created.push("studio/game-tracker.json");
 
   const tmplDocsDir = path.join(TEMPLATE_ROOT, "docs");
+  const docsSnapPrefix = resolvedFolders.docs.replace(/[\\/]/g, "__");
   if (fs.existsSync(tmplDocsDir)) {
     const files = fs.readdirSync(tmplDocsDir).filter(f => f.endsWith(".md"));
     for (const file of files) {
@@ -518,9 +800,9 @@ function createNewProject({
           .replace("Working Title:** Untitled Indie Project", `Working Title:** ${cleanName}`)
           .replace("Genre:** Action / Puzzle", `Genre:** ${trackerState.game.genre}`);
       }
-      fs.writeFileSync(path.join(targetRoot, "docs", file), content, "utf8");
-      fs.writeFileSync(path.join(targetRoot, "studio", ".doc-snapshots", `docs__${file}`), content, "utf8");
-      created.push(`docs/${file}`);
+      fs.writeFileSync(path.join(targetRoot, resolvedFolders.docs, file), content, "utf8");
+      fs.writeFileSync(path.join(targetRoot, "studio", ".doc-snapshots", `${docsSnapPrefix}__${file}`), content, "utf8");
+      created.push(`${resolvedFolders.docs}/${file}`);
     }
   }
 
@@ -532,7 +814,7 @@ function createNewProject({
   created.push(".gitignore");
 
   if (createAgentPointers) {
-    const ptr = `# Agent Instructions — ${cleanName}\n\nThis repository uses the **Solo Game Studio Workbench** (\`studio/game-tracker.json\`, \`studio/ai-inbox.json\`, and \`docs/\`).\n\n- Before starting any task, read and follow \`.agent/rules/studio-tracker.md\`.\n- Always check \`studio/ai-inbox.json\` for unread doc edits and follow the Human-Approval Gate (\`"status": "ready_for_review"\`, \`"updatedBy": "ai"\`).\n`;
+    const ptr = `# Agent Instructions — ${cleanName}\n\nThis repository uses the **Solo Game Studio Workbench** (\`studio/game-tracker.json\`, \`studio/ai-inbox.json\`, and \`${resolvedFolders.docs}/\`).\n\n- Before starting any task, read and follow \`.agent/rules/studio-tracker.md\`.\n- Always check \`studio/ai-inbox.json\` for unread doc edits and follow the Human-Approval Gate (\`"status": "ready_for_review"\`, \`"updatedBy": "ai"\`).\n`;
     fs.writeFileSync(path.join(targetRoot, "AGENTS.md"), ptr, "utf8");
     fs.writeFileSync(path.join(targetRoot, "CLAUDE.md"), ptr, "utf8");
     created.push("AGENTS.md", "CLAUDE.md");
@@ -558,6 +840,7 @@ function createNewProject({
     payload: {
       ok: true,
       targetFolder: targetRoot,
+      folders: resolvedFolders,
       created,
       gitInitialized,
       switched: Boolean(switchAfterInstall)
@@ -566,9 +849,10 @@ function createNewProject({
 }
 
 function listBuildTargets() {
-  const buildsDir = path.join(activeRoot, "builds");
-  if (!fs.existsSync(buildsDir)) {
-    return { buildsDir: "builds", entries: [], folders: [] };
+  const buildsRel = getConfiguredFolders().builds;
+  const buildsDir = resolveSafePath(buildsRel);
+  if (!buildsDir || !fs.existsSync(buildsDir)) {
+    return { buildsDir: buildsRel, entries: [], folders: [] };
   }
 
   const entries = [];
@@ -600,7 +884,7 @@ function listBuildTargets() {
         if (BUILD_LAUNCH_EXTS.has(ext)) {
           const stat = fs.statSync(full);
           const relPath = path.relative(activeRoot, full).replace(/\\/g, "/");
-          const folderRelPath = path.relative(activeRoot, path.dirname(full)).replace(/\\/g, "/") || "builds";
+          const folderRelPath = path.relative(activeRoot, path.dirname(full)).replace(/\\/g, "/") || buildsRel;
           entries.push({
             name: item.name,
             relPath,
@@ -617,14 +901,34 @@ function listBuildTargets() {
   scan(buildsDir, 0);
   entries.sort((a, b) => b.mtimeMs - a.mtimeMs);
   folders.sort((a, b) => b.mtimeMs - a.mtimeMs);
-  return { buildsDir: "builds", entries, folders };
+  return { buildsDir: buildsRel, entries, folders };
 }
 
 function listArtFiles() {
-  const artDir = path.join(activeRoot, "art", "references");
-  if (!fs.existsSync(artDir)) return [];
+  let state = null;
+  try {
+    state = readTracker().state;
+  } catch {
+    state = null;
+  }
+  const foldersCfg = getConfiguredFolders(state);
+  const candidateRelSet = new Set([foldersCfg.artReferences]);
+
+  const refs = state?.quickLinks?.artReferences || [];
+  for (const ref of refs) {
+    const raw = typeof ref?.urlOrPath === "string" ? ref.urlOrPath.trim() : "";
+    if (!raw || /^https?:\/\//i.test(raw)) continue;
+    const resolved = resolveSafePath(raw);
+    if (resolved && fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
+      const rel = path.relative(activeRoot, resolved).replace(/\\/g, "/");
+      if (rel) candidateRelSet.add(rel);
+    }
+  }
 
   const results = [];
+  const seenFiles = new Set();
+  const scannedFolders = [];
+
   function scan(dir, depth) {
     let entries = [];
     try {
@@ -634,16 +938,19 @@ function listArtFiles() {
     }
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory() && depth < 1) {
+      if (entry.isDirectory() && depth < 2) {
         scan(full, depth + 1);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ART_EXTS.has(ext)) {
-          const stat = fs.statSync(full);
           const relPath = path.relative(activeRoot, full).replace(/\\/g, "/");
+          if (seenFiles.has(relPath)) continue;
+          seenFiles.add(relPath);
+          const stat = fs.statSync(full);
           results.push({
             name: entry.name,
             relPath,
+            folder: path.dirname(relPath).replace(/\\/g, "/"),
             size: stat.size,
             mtimeMs: stat.mtimeMs
           });
@@ -651,9 +958,21 @@ function listArtFiles() {
       }
     }
   }
-  scan(artDir, 0);
+
+  for (const rel of candidateRelSet) {
+    const resolvedDir = resolveSafePath(rel);
+    if (resolvedDir && fs.existsSync(resolvedDir) && fs.statSync(resolvedDir).isDirectory()) {
+      scannedFolders.push(rel);
+      scan(resolvedDir, 0);
+    }
+  }
+
   results.sort((a, b) => b.mtimeMs - a.mtimeMs);
-  return results;
+  return {
+    primaryFolder: foldersCfg.artReferences,
+    folders: scannedFolders.length ? scannedFolders : [foldersCfg.artReferences],
+    files: results
+  };
 }
 
 // AI Document Change Inbox & Diff Helpers
@@ -960,11 +1279,15 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      const prevDocsDir = getDocsDir();
       const trackerPath = getTrackerPath();
       nextState.updatedAt = new Date().toISOString();
       const tmpPath = trackerPath + ".tmp";
       fs.writeFileSync(tmpPath, JSON.stringify(nextState, null, 2) + "\n", "utf8");
       fs.renameSync(tmpPath, trackerPath);
+      if (getDocsDir() !== prevDocsDir) {
+        rebindWatchers();
+      }
       const stat = fs.statSync(trackerPath);
       sendJson(res, 200, { ok: true, updatedAt: nextState.updatedAt, mtimeMs: stat.mtimeMs });
       return;
@@ -984,6 +1307,13 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && pathname === "/api/list-sibling-projects") {
       sendJson(res, 200, listSiblingProjects());
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/detect-project-folders") {
+      const reqPath = parsedUrl.searchParams.get("path") || "";
+      const resData = detectProjectFolders(reqPath);
+      sendJson(res, resData.status, resData.payload);
       return;
     }
 
@@ -1063,7 +1393,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && pathname === "/api/list-art") {
-      sendJson(res, 200, { files: listArtFiles() });
+      sendJson(res, 200, listArtFiles());
       return;
     }
 
@@ -1249,7 +1579,12 @@ const server = http.createServer(async (req, res) => {
       }
 
       const { state } = readTracker();
-      const requested = typeof body.targetPath === "string" ? body.targetPath.trim() : "";
+      const foldersCfg = getConfiguredFolders(state);
+      const folderKey = typeof body.folderKey === "string" ? body.folderKey.trim() : "";
+      let requested = typeof body.targetPath === "string" ? body.targetPath.trim() : "";
+      if (!requested && folderKey && folderKey !== "root" && foldersCfg[folderKey]) {
+        requested = foldersCfg[folderKey];
+      }
 
       let resolved = null;
       if (requested === "") {
@@ -1272,11 +1607,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       const autoCreatable = new Set([
-        path.join(activeRoot, "art", "references"),
-        path.join(activeRoot, "builds"),
-        path.join(activeRoot, "qa", "screenshots"),
-        path.join(activeRoot, "docs")
-      ]);
+        resolveSafePath(foldersCfg.artReferences),
+        resolveSafePath(foldersCfg.builds),
+        resolveSafePath(foldersCfg.qaScreenshots),
+        resolveSafePath(foldersCfg.docs)
+      ].filter(Boolean));
       if (!fs.existsSync(resolved) && autoCreatable.has(resolved)) {
         fs.mkdirSync(resolved, { recursive: true });
       }
@@ -1286,7 +1621,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       openWithOS(resolved);
-      sendJson(res, 200, { ok: true, opened: resolved });
+      sendJson(res, 200, { ok: true, opened: resolved, relPath: toRelPath(resolved) || "." });
       return;
     }
 
@@ -1343,7 +1678,7 @@ const server = http.createServer(async (req, res) => {
       const mode = body.mode || "auto";
       const urlVal = (lb.url || "").trim();
       const exeRel = (lb.exeOrBatPath || lb.launchTarget || "").trim();
-      const folderRel = (lb.folderPath || lb.path || "builds").trim();
+      const folderRel = (lb.folderPath || lb.path || getConfiguredFolders(state).builds).trim();
 
       if (mode === "folder") {
         const resolvedFolder = resolveSafePath(folderRel);

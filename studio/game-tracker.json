@@ -11,6 +11,12 @@
   },
   "quickLinks": {
     "projectFolder": "",
+    "folders": {
+      "artReferences": "art/references",
+      "docs": "docs",
+      "builds": "builds",
+      "qaScreenshots": "qa/screenshots"
+    },
     "latestBuild": {
       "version": "v0.1.0-dev",
       "folderPath": "builds",

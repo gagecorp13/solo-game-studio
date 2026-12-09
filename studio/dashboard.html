@@ -927,7 +927,10 @@
 
         <!-- Project Folder & Quick Paths -->
         <div class="card stack">
-          <h2 class="title-md">&#x1F4C1; Project Folder &amp; Quick Paths</h2>
+          <div class="between">
+            <h2 class="title-md">&#x1F4C1; Project Folder &amp; Quick Paths</h2>
+            <button id="btn-auto-detect-folders" type="button" class="btn-sm">&#x1F50D; Auto-Detect Folders</button>
+          </div>
           <div class="subcard stack-sm">
             <span class="small muted" style="font-weight: 700;">Active Studio Root</span>
             <code id="project-root-display" class="small" style="word-break: break-all;"></code>
@@ -936,11 +939,41 @@
             <span class="field-label">Optional Override Project Folder (absolute path for Project Folder button)</span>
             <input id="custom-project-folder" type="text" placeholder="Leave blank to open current studio project root" />
           </label>
+          <div class="grid-2" style="gap: 8px;">
+            <label class="field">
+              <span class="field-label">Art / Reference Folder</span>
+              <div class="row" style="flex-wrap: nowrap;">
+                <input id="cfg-folder-art" type="text" placeholder="art/references" style="flex: 1; min-width: 90px;" />
+                <button id="btn-pick-cfg-art" type="button" class="btn-sm">Browse</button>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Docs Folder</span>
+              <div class="row" style="flex-wrap: nowrap;">
+                <input id="cfg-folder-docs" type="text" placeholder="docs" style="flex: 1; min-width: 90px;" />
+                <button id="btn-pick-cfg-docs" type="button" class="btn-sm">Browse</button>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Builds / Export Folder</span>
+              <div class="row" style="flex-wrap: nowrap;">
+                <input id="cfg-folder-builds" type="text" placeholder="builds" style="flex: 1; min-width: 90px;" />
+                <button id="btn-pick-cfg-builds" type="button" class="btn-sm">Browse</button>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">QA Screenshots Folder</span>
+              <div class="row" style="flex-wrap: nowrap;">
+                <input id="cfg-folder-qa" type="text" placeholder="qa/screenshots" style="flex: 1; min-width: 90px;" />
+                <button id="btn-pick-cfg-qa" type="button" class="btn-sm">Browse</button>
+              </div>
+            </label>
+          </div>
           <div class="row">
             <button id="path-open-root" type="button">Open Root Folder</button>
-            <button id="path-open-art" type="button">Open art/references</button>
-            <button id="path-open-builds" type="button">Open builds</button>
-            <button id="path-open-qa" type="button">Open qa/screenshots</button>
+            <button id="path-open-art" type="button">Open Art Folder</button>
+            <button id="path-open-builds" type="button">Open Builds Folder</button>
+            <button id="path-open-qa" type="button">Open QA Folder</button>
           </div>
         </div>
       </div>
@@ -950,7 +983,7 @@
         <div class="card stack">
           <div class="between">
             <div>
-              <h2 class="title-md">&#x1F4BF; Discovered Test Builds (builds/)</h2>
+              <h2 class="title-md" id="discovered-builds-heading">&#x1F4BF; Discovered Test Builds (builds/)</h2>
               <div class="small muted">Auto-discovered .exe, .bat, .cmd, and .html targets ready to run or set as latest.</div>
             </div>
             <button id="btn-refresh-builds" type="button" class="btn-sm">Refresh Builds</button>
@@ -971,12 +1004,12 @@
       <div class="card stack">
         <div class="between">
           <div>
-            <h2 class="title-md">&#x1F5BC;&#xFE0F; Local Art References Gallery (art/references)</h2>
-            <div class="small muted">Auto-discovered PNG, JPG, WebP, GIF, and SVG files in your project. Click any image to zoom.</div>
+            <h2 class="title-md" id="local-art-gallery-heading">&#x1F5BC;&#xFE0F; Local Art References Gallery (art/references)</h2>
+            <div class="small muted">Auto-discovered PNG, JPG, WebP, GIF, and SVG files across your configured art &amp; reference folders. Click any image to zoom.</div>
           </div>
           <div class="row">
             <button id="btn-refresh-art" type="button">Refresh Gallery</button>
-            <button id="btn-open-art-dir" type="button">Open Folder</button>
+            <button id="btn-open-art-dir" type="button">Open Art Folder</button>
           </div>
         </div>
         <div id="local-art-gallery" class="grid-art"></div>
@@ -1392,6 +1425,29 @@
               </label>
             </div>
 
+            <div class="subcard stack-sm" style="padding: 10px; background: var(--content);">
+              <div style="font-weight: 800; font-size: 13px;">Preferred Project Folder Names</div>
+              <div class="small muted">Customize where your new project will keep art, docs, builds, and QA screenshots.</div>
+              <div class="grid-2" style="gap: 8px;">
+                <label class="field">
+                  <span class="field-label">Art / References Folder</span>
+                  <input id="new-folder-art" type="text" value="art/references" />
+                </label>
+                <label class="field">
+                  <span class="field-label">Docs Folder</span>
+                  <input id="new-folder-docs" type="text" value="docs" />
+                </label>
+                <label class="field">
+                  <span class="field-label">Builds Folder</span>
+                  <input id="new-folder-builds" type="text" value="builds" />
+                </label>
+                <label class="field">
+                  <span class="field-label">QA Screenshots Folder</span>
+                  <input id="new-folder-qa" type="text" value="qa/screenshots" />
+                </label>
+              </div>
+            </div>
+
             <div class="stack-sm" style="padding: 8px 10px; border-radius: 10px; background: var(--content); border: 1.5px solid var(--ink);">
               <label class="row small" style="cursor: pointer;">
                 <input id="opt-new-git" type="checkbox" checked class="bouncy-cb" />
@@ -1439,6 +1495,47 @@
               <div id="install-sibling-chips" class="row"></div>
             </div>
 
+            <div class="subcard stack-sm" style="padding: 10px; background: var(--warning-bg);">
+              <div class="between">
+                <div>
+                  <div style="font-weight: 800; font-size: 13px;">2. Where Does This Project Put Things?</div>
+                  <div class="small muted">Auto-detected from the folder you picked (e.g. <code>doc/reference art</code> or <code>docs/concepts</code>). Edit or click a detected chip to wire in.</div>
+                </div>
+                <button id="btn-scan-install-folders" type="button" class="btn-sm">&#x1F50D; Scan Folders</button>
+              </div>
+              <div id="inst-detected-hints" class="row" style="gap: 6px;"></div>
+              <div class="grid-2" style="gap: 8px;">
+                <label class="field">
+                  <span class="field-label">Art / Reference Art Folder</span>
+                  <div class="row" style="flex-wrap: nowrap;">
+                    <input id="inst-folder-art" type="text" value="art/references" style="flex: 1; min-width: 90px;" />
+                    <button id="btn-pick-inst-art" type="button" class="btn-sm">Browse</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-label">Docs / Game Bible Folder</span>
+                  <div class="row" style="flex-wrap: nowrap;">
+                    <input id="inst-folder-docs" type="text" value="docs" style="flex: 1; min-width: 90px;" />
+                    <button id="btn-pick-inst-docs" type="button" class="btn-sm">Browse</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-label">Builds / Dist Folder</span>
+                  <div class="row" style="flex-wrap: nowrap;">
+                    <input id="inst-folder-builds" type="text" value="builds" style="flex: 1; min-width: 90px;" />
+                    <button id="btn-pick-inst-builds" type="button" class="btn-sm">Browse</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-label">QA Screenshots Folder</span>
+                  <div class="row" style="flex-wrap: nowrap;">
+                    <input id="inst-folder-qa" type="text" value="qa/screenshots" style="flex: 1; min-width: 90px;" />
+                    <button id="btn-pick-inst-qa" type="button" class="btn-sm">Browse</button>
+                  </div>
+                </label>
+              </div>
+            </div>
+
             <div class="stack-sm" style="padding: 8px 10px; border-radius: 10px; background: var(--content); border: 1.5px solid var(--ink);">
               <label class="row small" style="cursor: pointer;">
                 <input id="opt-starter-docs" type="checkbox" checked class="bouncy-cb" />
@@ -1464,8 +1561,8 @@
               <div style="font-weight: 800;">2. Paste This Onboarding Prompt Into Any New AI Thread</div>
               <button id="btn-copy-onboard-prompt" type="button" class="btn-primary btn-sm">&#x1F4CB; Copy Existing-Project Prompt</button>
             </div>
-            <div class="small">Open your existing game folder in a new AI chat and paste this so the AI links your engine, builds, and existing docs without overwriting anything:</div>
-            <pre id="onboard-prompt-text" class="diff-pre" style="max-height: none;">Read .agent/rules/studio-tracker.md and inspect this repo. Safely integrate the Solo Game Studio tracker without overwriting existing files: (1) append the short pointer from studio/AGENT_POINTER_SNIPPET.md into any existing AGENTS.md, CLAUDE.md, or GEMINI.md (or create AGENTS.md only if none exists), (2) update studio/game-tracker.json (game, currentStageIndex, quickLinks.latestBuild, and quickLinks.documents) to match this project, engine, build .exe/.bat, and any existing docs, and (3) update or create docs/game-bible.md only if missing—leave current milestones accurate and mark completed items for my review.</pre>
+            <div class="small">Open your existing game folder in a new AI chat and paste this so the AI links your engine, folders, builds, and existing docs without overwriting anything:</div>
+            <pre id="onboard-prompt-text" class="diff-pre" style="max-height: none;">Read .agent/rules/studio-tracker.md and inspect this repo. Safely integrate the Solo Game Studio tracker without overwriting existing files: (1) append the short pointer from studio/AGENT_POINTER_SNIPPET.md into any existing AGENTS.md, CLAUDE.md, or GEMINI.md (or create AGENTS.md only if none exists), (2) update studio/game-tracker.json (game, currentStageIndex, quickLinks.folders, quickLinks.artReferences, quickLinks.latestBuild, and quickLinks.documents) to match this project, its real folders, engine, build .exe/.bat, and any existing docs, and (3) update or create docs/game-bible.md only if missing—leave current milestones accurate and mark completed items for my review.</pre>
           </div>
         </div>
 
@@ -1603,7 +1700,29 @@
     let bugFilter = "all";
     let decisionFilter = "all";
     let artFiles = [];
+    let artFolders = ["art/references"];
     let buildDiscovery = { entries: [], folders: [] };
+
+    function getFolders() {
+      const f = state?.quickLinks?.folders || {};
+      return {
+        artReferences: (f.artReferences || "art/references").trim() || "art/references",
+        docs: (f.docs || "docs").trim() || "docs",
+        builds: (f.builds || "builds").trim() || "builds",
+        qaScreenshots: (f.qaScreenshots || "qa/screenshots").trim() || "qa/screenshots"
+      };
+    }
+
+    function toRelativeSubpath(selectedAbs, rootAbs) {
+      if (!selectedAbs || !rootAbs) return "";
+      const normSel = selectedAbs.replace(/\\/g, "/").replace(/\/+$/, "");
+      const normRoot = rootAbs.replace(/\\/g, "/").replace(/\/+$/, "");
+      if (normSel.toLowerCase() === normRoot.toLowerCase()) return "";
+      if (normSel.toLowerCase().startsWith(normRoot.toLowerCase() + "/")) {
+        return normSel.slice(normRoot.length + 1);
+      }
+      return "";
+    }
     let inboxState = { entries: [] };
     let inboxUnreadCount = 0;
     let activeDoc = null;
@@ -1872,9 +1991,11 @@
         const res = await fetch("/api/list-art");
         const data = await res.json();
         artFiles = data.files || [];
+        artFolders = Array.isArray(data.folders) && data.folders.length ? data.folders : [getFolders().artReferences];
         renderArtGallery();
       } catch {
         artFiles = [];
+        artFolders = [getFolders().artReferences];
       }
     }
 
@@ -2245,16 +2366,20 @@
       document.getElementById("inbox-modal").classList.remove("hidden");
     }
 
-    async function openFolder(targetPath) {
+    async function openFolder(targetPath, folderKey = "") {
       playPop();
       try {
         const res = await fetch("/api/open-folder", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ targetPath })
+          body: JSON.stringify({ targetPath: targetPath || "", folderKey: folderKey || "" })
         });
         const data = await res.json();
-        if (!data.ok) showToast(data.error || "Could not open folder");
+        if (!data.ok) {
+          showToast(data.error || "Could not open folder");
+          return;
+        }
+        showToast(`📂 Opened ${data.relPath && data.relPath !== "." ? data.relPath : (data.opened || "project root")}`);
       } catch (err) {
         showToast("Failed to open folder: " + err.message);
       }
@@ -2474,6 +2599,7 @@
           btn.addEventListener("click", () => {
             playPop();
             document.getElementById("install-target-folder").value = s.fullPath;
+            detectInstallFolders(s.fullPath);
           });
           chips.appendChild(btn);
 
@@ -2518,6 +2644,55 @@
       }
     }
 
+    async function detectInstallFolders(targetFolder) {
+      const folder = (targetFolder || "").trim();
+      const hintsEl = document.getElementById("inst-detected-hints");
+      if (!folder) {
+        if (hintsEl) hintsEl.innerHTML = "";
+        return;
+      }
+      try {
+        const res = await fetch(`/api/detect-project-folders?path=${encodeURIComponent(folder)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          if (hintsEl) hintsEl.innerHTML = `<span class="small muted">${escapeHtml(data.error || "Could not scan folder")}</span>`;
+          return;
+        }
+        const det = data.detected || {};
+        document.getElementById("inst-folder-art").value = det.artReferences || "art/references";
+        document.getElementById("inst-folder-docs").value = det.docs || "docs";
+        document.getElementById("inst-folder-builds").value = det.builds || "builds";
+        document.getElementById("inst-folder-qa").value = det.qaScreenshots || "qa/screenshots";
+
+        if (hintsEl) {
+          hintsEl.innerHTML = "";
+          const cands = data.candidates || {};
+          const addChipGroup = (label, items, targetId, countKey, suffix) => {
+            (items || []).slice(0, 4).forEach(item => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn-sm";
+              const cnt = countKey && item[countKey] ? ` (${item[countKey]} ${suffix})` : "";
+              btn.textContent = `${label}: ${item.relPath}${cnt}`;
+              btn.addEventListener("click", () => {
+                playPop();
+                document.getElementById(targetId).value = item.relPath;
+              });
+              hintsEl.appendChild(btn);
+            });
+          };
+          addChipGroup("Art", cands.artReferences, "inst-folder-art", "imgCount", "imgs");
+          addChipGroup("Docs", cands.docs, "inst-folder-docs", "mdCount", "docs");
+          addChipGroup("Builds", cands.builds, "inst-folder-builds", "buildCount", "files");
+          if (!hintsEl.children.length) {
+            hintsEl.innerHTML = `<span class="small muted">No existing subfolders detected yet &mdash; defaults will be created for you.</span>`;
+          }
+        }
+      } catch {
+        // Ignore scan error
+      }
+    }
+
     async function runAutoInstall(originBtn) {
       const targetFolder = document.getElementById("install-target-folder").value.trim();
       if (!targetFolder) {
@@ -2527,6 +2702,12 @@
       const includeStarterDocs = document.getElementById("opt-starter-docs").checked;
       const updateGitignore = document.getElementById("opt-gitignore").checked;
       const switchAfterInstall = document.getElementById("opt-switch-project").checked;
+      const folders = {
+        artReferences: document.getElementById("inst-folder-art").value.trim() || "art/references",
+        docs: document.getElementById("inst-folder-docs").value.trim() || "docs",
+        builds: document.getElementById("inst-folder-builds").value.trim() || "builds",
+        qaScreenshots: document.getElementById("inst-folder-qa").value.trim() || "qa/screenshots"
+      };
 
       const btn = document.getElementById("btn-run-auto-install");
       btn.disabled = true;
@@ -2535,7 +2716,7 @@
         const res = await fetch("/api/install-to-project", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ targetFolder, includeStarterDocs, updateGitignore, switchAfterInstall })
+          body: JSON.stringify({ targetFolder, includeStarterDocs, updateGitignore, switchAfterInstall, folders })
         });
         const data = await res.json();
         const box = document.getElementById("install-result-box");
@@ -2597,6 +2778,12 @@
       const initGit = document.getElementById("opt-new-git").checked;
       const createAgentPointers = document.getElementById("opt-new-pointers").checked;
       const switchAfterInstall = document.getElementById("opt-new-switch").checked;
+      const folders = {
+        artReferences: document.getElementById("new-folder-art").value.trim() || "art/references",
+        docs: document.getElementById("new-folder-docs").value.trim() || "docs",
+        builds: document.getElementById("new-folder-builds").value.trim() || "builds",
+        qaScreenshots: document.getElementById("new-folder-qa").value.trim() || "qa/screenshots"
+      };
 
       if (!projectName) {
         showToast("Enter a Game Name first.");
@@ -2610,7 +2797,7 @@
         const res = await fetch("/api/create-new-project", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ parentFolder, projectName, genre, engine, initGit, createAgentPointers, switchAfterInstall })
+          body: JSON.stringify({ parentFolder, projectName, genre, engine, initGit, createAgentPointers, switchAfterInstall, folders })
         });
         const data = await res.json();
         const box = document.getElementById("install-result-box");
@@ -2682,9 +2869,22 @@
       document.getElementById("overall-progress-bar").style.width = `${pct}%`;
       document.getElementById("overall-progress-text").textContent = `${done}/${total} agreed (${pct}%)`;
 
+      const folders = getFolders();
+      const projBtn = document.getElementById("ql-open-project");
+      if (projBtn) projBtn.title = `Open ${state.quickLinks?.projectFolder || serverMeta.projectRoot || "project folder"}`;
+      const artBtn = document.getElementById("ql-open-art");
+      if (artBtn) artBtn.title = `Open ${folders.artReferences}`;
+      const hdrDocsBtn = document.getElementById("btn-header-open-docs");
+      if (hdrDocsBtn) {
+        hdrDocsBtn.innerHTML = `&#x1F4C2; ${escapeHtml(folders.docs)}/`;
+        hdrDocsBtn.title = `Open ${folders.docs}`;
+      }
+      const docsMgrBtn = document.getElementById("btn-docs-open-folder");
+      if (docsMgrBtn) docsMgrBtn.innerHTML = `&#x1F4C2; Open ${escapeHtml(folders.docs)}/`;
+
       const lb = state.quickLinks?.latestBuild || {};
       const ver = lb.version || "No build";
-      const folderPath = lb.folderPath || lb.path || "builds";
+      const folderPath = lb.folderPath || lb.path || folders.builds;
       const exePath = lb.exeOrBatPath || lb.launchTarget || "";
       const exeLabel = exePath ? exePath.split("/").pop() : "Not set";
 
@@ -3213,9 +3413,12 @@
     function renderArtGallery() {
       const gal = document.getElementById("local-art-gallery");
       if (!gal) return;
+      const heading = document.getElementById("local-art-gallery-heading");
+      const folderSummary = artFolders.join(", ");
+      if (heading) heading.innerHTML = `&#x1F5BC;&#xFE0F; Local Art References Gallery (<code>${escapeHtml(folderSummary)}</code>)`;
       gal.innerHTML = "";
       if (artFiles.length === 0) {
-        gal.innerHTML = `<div class="subcard small muted" style="grid-column: 1 / -1;">No images found in <code>art/references</code> yet. Drop PNG/JPG/WebP/SVG files there and click Refresh Gallery.</div>`;
+        gal.innerHTML = `<div class="subcard small muted" style="grid-column: 1 / -1;">No images found in <code>${escapeHtml(folderSummary)}</code> yet. Drop PNG/JPG/WebP/SVG files there or update Art / Reference Folder above and click Refresh Gallery.</div>`;
         return;
       }
       artFiles.forEach(f => {
@@ -3226,6 +3429,7 @@
         card.innerHTML = `
           <img src="${src}" alt="${escapeHtml(f.name)}" style="width: 100%; height: 140px; object-fit: cover; border-radius: 8px; border: 2px solid var(--ink); cursor: pointer;" />
           <div class="small" style="font-weight: 700; word-break: break-all;">${escapeHtml(f.name)}</div>
+          ${artFolders.length > 1 && f.folder ? `<div class="small muted" style="font-size: 11px; word-break: break-all;">${escapeHtml(f.folder)}</div>` : ""}
         `;
         card.querySelector("img").addEventListener("click", () => {
           playPop();
@@ -3238,10 +3442,13 @@
     function renderDiscoveredBuilds() {
       const list = document.getElementById("discovered-builds-list");
       if (!list) return;
+      const buildsFolder = buildDiscovery.buildsDir || getFolders().builds;
+      const heading = document.getElementById("discovered-builds-heading");
+      if (heading) heading.innerHTML = `&#x1F4BF; Discovered Test Builds (<code>${escapeHtml(buildsFolder)}/</code>)`;
       list.innerHTML = "";
       const entries = buildDiscovery.entries || [];
       if (entries.length === 0) {
-        list.innerHTML = `<div class="subcard small muted">No .exe, .bat, .cmd, or .html files found inside <code>builds/</code>.</div>`;
+        list.innerHTML = `<div class="subcard small muted">No .exe, .bat, .cmd, or .html files found inside <code>${escapeHtml(buildsFolder)}/</code>.</div>`;
         return;
       }
       const curExe = state.quickLinks?.latestBuild?.exeOrBatPath || state.quickLinks?.latestBuild?.launchTarget || "";
@@ -3395,13 +3602,23 @@
     }
 
     function renderArtAndLinks() {
+      const folders = getFolders();
       const lb = state.quickLinks?.latestBuild || {};
       setInputIfIdle("build-version", lb.version);
-      setInputIfIdle("build-path", lb.folderPath || lb.path || "builds");
+      setInputIfIdle("build-path", lb.folderPath || lb.path || folders.builds);
       setInputIfIdle("build-target", lb.exeOrBatPath || lb.launchTarget || "");
       setInputIfIdle("build-url", lb.url);
       setInputIfIdle("build-notes", lb.notes);
       setInputIfIdle("custom-project-folder", state.quickLinks?.projectFolder);
+      setInputIfIdle("cfg-folder-art", folders.artReferences);
+      setInputIfIdle("cfg-folder-docs", folders.docs);
+      setInputIfIdle("cfg-folder-builds", folders.builds);
+      setInputIfIdle("cfg-folder-qa", folders.qaScreenshots);
+
+      document.getElementById("path-open-art").textContent = `Open ${folders.artReferences}`;
+      document.getElementById("path-open-builds").textContent = `Open ${folders.builds}`;
+      document.getElementById("path-open-qa").textContent = `Open ${folders.qaScreenshots}`;
+      document.getElementById("btn-open-art-dir").textContent = `Open ${folders.artReferences}`;
 
       document.getElementById("project-root-display").textContent = serverMeta.projectRoot || "(studio root)";
       renderDiscoveredBuilds();
@@ -3800,8 +4017,8 @@
     document.getElementById("ql-jump-art").addEventListener("click", () => switchTab("art"));
     document.getElementById("ql-jump-todos").addEventListener("click", () => switchTab("todos"));
 
-    document.getElementById("ql-open-project").addEventListener("click", () => openFolder(""));
-    document.getElementById("ql-open-art").addEventListener("click", () => openFolder("art/references"));
+    document.getElementById("ql-open-project").addEventListener("click", () => openFolder("", "root"));
+    document.getElementById("ql-open-art").addEventListener("click", () => openFolder("", "artReferences"));
     document.getElementById("hdr-build-folder").addEventListener("click", () => launchBuild("folder"));
     document.getElementById("hdr-build-exe").addEventListener("click", () => {
       const lb = state.quickLinks?.latestBuild || {};
@@ -3839,11 +4056,11 @@
       showToast(`Archived ${lb.version || "build"} to Build History`);
     });
 
-    document.getElementById("path-open-root").addEventListener("click", () => openFolder(""));
-    document.getElementById("path-open-art").addEventListener("click", () => openFolder("art/references"));
-    document.getElementById("path-open-builds").addEventListener("click", () => openFolder("builds"));
-    document.getElementById("path-open-qa").addEventListener("click", () => openFolder("qa/screenshots"));
-    document.getElementById("btn-open-art-dir").addEventListener("click", () => openFolder("art/references"));
+    document.getElementById("path-open-root").addEventListener("click", () => openFolder("", "root"));
+    document.getElementById("path-open-art").addEventListener("click", () => openFolder("", "artReferences"));
+    document.getElementById("path-open-builds").addEventListener("click", () => openFolder("", "builds"));
+    document.getElementById("path-open-qa").addEventListener("click", () => openFolder("", "qaScreenshots"));
+    document.getElementById("btn-open-art-dir").addEventListener("click", () => openFolder("", "artReferences"));
     document.getElementById("btn-refresh-art").addEventListener("click", () => {
       playPop();
       fetchArtFiles();
@@ -3986,6 +4203,76 @@
       scheduleSave(false);
     });
 
+    function ensureQuickLinksFolders() {
+      if (!state.quickLinks.folders) state.quickLinks.folders = { ...getFolders() };
+      return state.quickLinks.folders;
+    }
+
+    function applyConfiguredFolderChange(key, value) {
+      const f = ensureQuickLinksFolders();
+      f[key] = value.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "") || ({
+        artReferences: "art/references",
+        docs: "docs",
+        builds: "builds",
+        qaScreenshots: "qa/screenshots"
+      })[key];
+      scheduleSave(true);
+      renderHeader();
+      renderArtAndLinks();
+      if (key === "artReferences") fetchArtFiles();
+      if (key === "builds") fetchBuildTargets();
+    }
+
+    [
+      ["cfg-folder-art", "artReferences", "btn-pick-cfg-art"],
+      ["cfg-folder-docs", "docs", "btn-pick-cfg-docs"],
+      ["cfg-folder-builds", "builds", "btn-pick-cfg-builds"],
+      ["cfg-folder-qa", "qaScreenshots", "btn-pick-cfg-qa"]
+    ].forEach(([inputId, key, btnId]) => {
+      const inp = document.getElementById(inputId);
+      inp.addEventListener("change", (e) => applyConfiguredFolderChange(key, e.target.value));
+      document.getElementById(btnId).addEventListener("click", () => {
+        const root = serverMeta.projectRoot || "";
+        const startAbs = root ? (root + (root.includes("\\") ? "\\" : "/") + (inp.value.trim() || "")) : "";
+        fpTargetInputId = null;
+        fpCallback = (selectedAbs) => {
+          const rel = toRelativeSubpath(selectedAbs, root);
+          if (!rel) {
+            showToast("Pick a subfolder inside this project root.");
+            return;
+          }
+          inp.value = rel;
+          applyConfiguredFolderChange(key, rel);
+        };
+        document.getElementById("form-fp-mkdir").classList.add("hidden");
+        document.getElementById("folder-picker-modal").classList.remove("hidden");
+        loadFolderPickerDir(startAbs || root);
+      });
+    });
+
+    document.getElementById("btn-auto-detect-folders").addEventListener("click", async () => {
+      playPop();
+      try {
+        const res = await fetch("/api/detect-project-folders");
+        const data = await res.json();
+        if (!data.ok || !data.detected) {
+          showToast(data.error || "Could not detect folders");
+          return;
+        }
+        const f = ensureQuickLinksFolders();
+        Object.assign(f, data.detected);
+        scheduleSave(true);
+        renderHeader();
+        renderArtAndLinks();
+        await fetchArtFiles();
+        await fetchBuildTargets();
+        playChime();
+        showToast(`Wired folders: art=${f.artReferences}, docs=${f.docs}, builds=${f.builds}`);
+      } catch (err) {
+        showToast("Auto-detect failed: " + err.message);
+      }
+    });
+
     document.getElementById("form-add-art-link").addEventListener("submit", (e) => {
       e.preventDefault();
       playPop();
@@ -4123,8 +4410,8 @@
     });
 
     document.getElementById("btn-ai-inbox").addEventListener("click", openInboxModal);
-    document.getElementById("btn-header-open-docs").addEventListener("click", () => openFolder("docs"));
-    document.getElementById("btn-docs-open-folder").addEventListener("click", () => openFolder("docs"));
+    document.getElementById("btn-header-open-docs").addEventListener("click", () => openFolder("", "docs"));
+    document.getElementById("btn-docs-open-folder").addEventListener("click", () => openFolder("", "docs"));
     document.getElementById("btn-header-new-doc").addEventListener("click", () => {
       switchTab("art");
       setTimeout(() => document.getElementById("new-doc-label").focus(), 50);
@@ -4136,7 +4423,8 @@
       let filename = document.getElementById("new-doc-file").value.trim().replace(/^[\\/]+/, "");
       if (!label || !filename) return;
       if (!/\.(md|txt)$/i.test(filename)) filename += ".md";
-      const relPath = filename.startsWith("docs/") ? filename : `docs/${filename}`;
+      const docsDirRel = getFolders().docs;
+      const relPath = filename.includes("/") ? filename : `${docsDirRel}/${filename}`;
       const category = document.getElementById("new-doc-cat").value.trim() || "Design";
       const icon = document.getElementById("new-doc-icon").value.trim() || "📝";
       const starter = `# ${label}\n\n> Created in Solo Game Studio Workbench.\n\n## Overview\n- \n`;
@@ -4375,7 +4663,42 @@
       document.getElementById("install-modal").classList.add("hidden");
     });
     document.getElementById("btn-pick-folder").addEventListener("click", () => {
-      openFolderPicker("install-target-folder");
+      openFolderPicker("install-target-folder", detectInstallFolders);
+    });
+    document.getElementById("install-target-folder").addEventListener("change", (e) => {
+      detectInstallFolders(e.target.value);
+    });
+    document.getElementById("btn-scan-install-folders").addEventListener("click", () => {
+      playPop();
+      detectInstallFolders(document.getElementById("install-target-folder").value);
+    });
+    [
+      ["btn-pick-inst-art", "inst-folder-art"],
+      ["btn-pick-inst-docs", "inst-folder-docs"],
+      ["btn-pick-inst-builds", "inst-folder-builds"],
+      ["btn-pick-inst-qa", "inst-folder-qa"]
+    ].forEach(([btnId, inpId]) => {
+      document.getElementById(btnId).addEventListener("click", () => {
+        const projRoot = document.getElementById("install-target-folder").value.trim();
+        if (!projRoot) {
+          showToast("Select the game project folder first.");
+          return;
+        }
+        const curRel = document.getElementById(inpId).value.trim();
+        const startAbs = curRel ? (projRoot + (projRoot.includes("\\") ? "\\" : "/") + curRel) : projRoot;
+        fpTargetInputId = null;
+        fpCallback = (selectedAbs) => {
+          const rel = toRelativeSubpath(selectedAbs, projRoot);
+          if (!rel) {
+            showToast("Pick a subfolder inside the chosen game project folder.");
+            return;
+          }
+          document.getElementById(inpId).value = rel;
+        };
+        document.getElementById("form-fp-mkdir").classList.add("hidden");
+        document.getElementById("folder-picker-modal").classList.remove("hidden");
+        loadFolderPickerDir(startAbs);
+      });
     });
     document.getElementById("btn-run-auto-install").addEventListener("click", (e) => runAutoInstall(e.currentTarget));
     document.getElementById("btn-back-to-template").addEventListener("click", () => switchActiveProject(""));
